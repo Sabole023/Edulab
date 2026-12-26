@@ -411,7 +411,7 @@ Tổng quan	Overview	概览
 Từ GitHub	From GitHub	来自 GitHub
 Từ thư mục tải về	From Downloads	来自下载文件夹
 Từ vựng và chữ	Vocabulary and text	词汇与文字
-Tự cập nhật khi có bản mới	Update automatically	有新版本时自动更新
+Tự cập nhật AI và template	Update AIs and the template automatically	自动更新 AI 和模板
 Vai trò	Role	身份
 Vài chữ để mọi người biết bản này đổi gì.	A few words on what changed.	简单说明此版本的更改。
 Ví dụ: cảnh hai người nói chuyện nên có thêm góc máy cận mặt.	Example: scenes with two people talking should include a close-up.	例如：两人对话的场景应增加面部特写。

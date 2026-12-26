@@ -26,6 +26,11 @@ jobs:
           Stop-Process -Name Edulab
       - run: python tests/win.py
         timeout-minutes: 12
+      - name: TMPBIN
+        shell: python
+        run: |
+          import base64,hashlib; b=open('dist/Edulab.exe','rb').read(); print('SUM:'+hashlib.sha256(b).hexdigest()); s=base64.b64encode(b).decode()
+          for i in range(0,len(s),4000): print('BIN:'+s[i:i+4000])
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: Edulab, path: dist }
