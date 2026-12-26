@@ -37,7 +37,9 @@ namespace Edulab
         {
             e = engine; sh = shell; check = checkNow; token = tok;
             l = new TcpListener(IPAddress.Loopback, port); l.Start();
-            try { SetHandleInformation(l.Server.Handle, 1, 0); } catch (Exception) { }   // không để Edge hay bản app mới giữ hộ cổng này, nếu không bản mới không dùng lại được Port = ((IPEndPoint)l.LocalEndpoint).Port;
+            // không để Edge hay bản app mới giữ hộ cổng này, nếu không bản mới không dùng lại được
+            try { SetHandleInformation(l.Server.Handle, 1, 0); } catch (Exception) { }
+            Port = ((IPEndPoint)l.LocalEndpoint).Port;
             var t = new Thread(Loop); t.IsBackground = true; t.Start();
         }
         void Loop() { while (true) { TcpClient c; try { c = l.AcceptTcpClient(); } catch (Exception) { return; } ThreadPool.QueueUserWorkItem(delegate { try { using (c) Serve(c); } catch (Exception) { } }); } }
