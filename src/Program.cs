@@ -297,6 +297,7 @@ namespace Edulab
             tray.BalloonTipClicked += delegate { OpenWindow(); };
             eng.Notify = delegate(Msg t, Msg b) { string x = L10n.T(eng.S.lang, t), y = L10n.T(eng.S.lang, b); ui.BeginInvoke((Action)delegate { tray.ShowBalloonTip(8000, x, y.Trim().Length == 0 ? " " : y, ToolTipIcon.Info); }); };
             menu.Opening += delegate { menu.Items[0].Text = L10n.T(eng.S.lang, Engine.M("Mở Edulab")); menu.Items[1].Text = L10n.T(eng.S.lang, Engine.M("Kiểm tra cập nhật")); menu.Items[2].Text = L10n.T(eng.S.lang, Engine.M("Thoát")); };
+            if (!hidden || !eng.S.setup) opening = DateTime.UtcNow;
             var w = new Thread(Worker); w.IsBackground = true; w.Start();
             var a = new Thread((ThreadStart)delegate { while (show.WaitOne()) ui.BeginInvoke((Action)OpenWindow); }); a.IsBackground = true; a.Start();
             // Chỉ có một Edulab chạy, nên cửa sổ còn lại từ lần trước là cửa sổ đã mất kết nối.
@@ -316,7 +317,8 @@ namespace Edulab
             Process.Start(new ProcessStartInfo(exe, a) { UseShellExecute = false }); bye();
         }
         static string[] args0 = new string[0]; static Action bye = delegate { Environment.Exit(0); };
-        static bool WindowOpen() { return head ? File.Exists(Path.Combine(data, "window.open")) : Window() != IntPtr.Zero; }
+        static DateTime opening = DateTime.MinValue;   // cửa sổ vừa được gọi mở, Edge cần vài giây mới hiện
+        static bool WindowOpen() { return head ? File.Exists(Path.Combine(data, "window.open")) : DateTime.UtcNow < opening.AddSeconds(30) || Window() != IntPtr.Zero; }
 
         static void Worker()
         {
@@ -343,6 +345,7 @@ namespace Edulab
         }
         static void OpenWindow()
         {
+            opening = DateTime.UtcNow;
             IntPtr hit = Window();
             if (hit != IntPtr.Zero) { if (IsIconic(hit)) ShowWindow(hit, 9); SetForegroundWindow(hit); return; }
             string br = Browser("msedge.exe") ?? Browser("chrome.exe");

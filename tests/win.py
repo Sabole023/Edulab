@@ -30,7 +30,7 @@ ok(until(lambda: sha(app) == h1, 60), "chạy nền thì tự thay file app bằ
 ok(until(lambda: not os.path.exists(app + ".old"), 100), "dọn file bản cũ")
 subprocess.Popen([app]); ok(until(lambda: "Edulab" in ps("(Get-Process msedge -ErrorAction SilentlyContinue).MainWindowTitle").split("\n"), 40), "mở cửa sổ từ bản mới")
 h2 = release("9.2"); ps("Stop-Process -Name Edulab"); time.sleep(1); ps("Stop-Process -Name msedge -Force"); time.sleep(2); subprocess.Popen([app, "--data", j(T, "d"), "--raw", raw]); ok(until(lambda: glob.glob(j(T, "d", "update", "*.exe")) and any(sha(x) == h2 for x in glob.glob(j(T, "d", "update", "*.exe"))), 60), "tải sẵn bản 9.2")
-time.sleep(8); ok(sha(app) == h1, "cửa sổ đang mở thì chưa thay"); ps("Stop-Process -Name msedge -Force"); ok(until(lambda: sha(app) == h2, 40), "đóng cửa sổ thì tự thay"); time.sleep(4); ok(len(pids()) == 1, "app vẫn chạy"); ps("Stop-Process -Name Edulab")
+time.sleep(8); ok(sha(app) == h1, "cửa sổ đang mở thì chưa thay"); ps("Stop-Process -Name msedge -Force"); ok(until(lambda: sha(app) == h2, 70), "đóng cửa sổ thì tự thay"); time.sleep(4); ok(len(pids()) == 1, "app vẫn chạy"); ps("Stop-Process -Name Edulab")
 # bảo tàng trong Edge
 from playwright.sync_api import sync_playwright
 md = j(T, "m"); os.makedirs(md); [open(j(md, f), "wb").write(b"x" + f.encode()) for f in ("a.bin", "t.webp")]; json.dump({"hall": [[c, 0, 1, 0] for c in "ABCD"], "tw": 1, "th": 1, "thumbs": "t.webp", "cover": "t.webp", "looks": [{"ch": c, "name": ["x"] * 3, "file": "a.bin"} for c in "ABCD"], "friends": [], "scenes": []}, open(j(md, "museum.json"), "w")); pub("--museum", md, "--no-push", link=link)
