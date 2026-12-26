@@ -3,7 +3,7 @@ import atexit, base64, http.server, json, socket, os, re, shutil, subprocess, sy
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); T = tempfile.mkdtemp(); keep = "--keep" in sys.argv
 j = lambda *a: os.path.join(*a); W = lambda p, s: (os.makedirs(os.path.dirname(p), exist_ok=True), open(p, "w", encoding="utf-8", newline="").write(s)); RD = lambda p: open(p, encoding="utf-8", newline="").read()
 n = 0; procs = []; atexit.register(lambda: [q.kill() for q in procs])
-with socket.socket() as _s: _s.bind(("127.0.0.1", 0)); PORT = _s.getsockname()[1]
+with socket.socket() as _s, socket.socket() as _u: _s.bind(("127.0.0.1", 0)); _u.bind(("127.0.0.1", 0)); PORT, P2 = _s.getsockname()[1], _u.getsockname()[1]
 def ok(c, m):
     global n
     if not c:
@@ -119,7 +119,7 @@ ok(api("template-publish", dir=src, note="Bản đầu").get("ok"), "đăng temp
 ok("giống hệt" in api("template-publish", dir=src)["error"], "không đăng lại folder không đổi")
 raw = b"".join(open(j(d, f), "rb").read() for d, _, fs in os.walk(j(repo, "data")) for f in fs); ok(b"PNG" not in raw and BIN[:64] not in raw and "cảnh".encode() not in raw, "template trên kho cũng được mã hóa")
 # máy của người khác, chỉ có app và link
-P2 = PORT + 1 if PORT < 65000 else PORT - 1; p2 = start("data2", P2); r2 = j(T, "máy hai", "AI"); api("settings", port=P2, root=r2, downloads=dl, auto=True, watch=False, startup=False, source=link)
+p2 = start("data2", P2); r2 = j(T, "máy hai", "AI"); api("settings", port=P2, root=r2, downloads=dl, auto=True, watch=False, startup=False, source=link)
 s = until(lambda s: s["template"] and len([a for a in s["ais"] if a["ver"]]) == 4, "người mới nhận đủ 4 AI và template", port=P2); t2 = j(T, "máy hai", "Template")
 ok(not s["publisher"] and open(j(t2, "ảnh.png"), "rb").read() == BIN and RD(j(t2, "Kịch bản", "mẫu 01.txt")) == "một" and os.path.isdir(j(r2, "02 AI Generate")) and os.path.isdir(j(t2, "Video", "Generated", "Gud")), "đúng nội dung, đúng tên thư mục")
 W(j(t2, "đọc trước.md"), "người nhận tự sửa"); W(j(src, "đọc trước.md"), "hai, đã sửa"); os.remove(j(src, "Kịch bản", "cảnh 5.txt")); x = api("template-scan", dir=src); ok((x["ver"], x["changed"], x["removed"]) == ("1.0.1", ["đọc trước.md"], ["Kịch bản/cảnh 5.txt"]), "sửa ít: template 1.0.1")

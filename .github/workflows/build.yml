@@ -19,6 +19,8 @@ jobs:
           [Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size); $i.Save("dist\screen.png")
           Get-Process Edulab,msedge -ErrorAction SilentlyContinue | Format-Table Name,Id,MainWindowTitle
           if(-not (Get-Process msedge | Where-Object MainWindowTitle -eq 'Edulab')){ Write-Error 'Không thấy cửa sổ Edulab' }
+          $s=New-Object Drawing.Bitmap $i,([int]($b.Width*0.75)),([int]($b.Height*0.75)); $m=New-Object IO.MemoryStream; $s.Save($m,[Drawing.Imaging.ImageFormat]::Jpeg)
+          $x=[Convert]::ToBase64String($m.ToArray()); for($k=0;$k -lt $x.Length;$k+=4000){ 'SHOT:'+$x.Substring($k,[Math]::Min(4000,$x.Length-$k)) }
           Start-Process dist\Edulab.exe; Start-Sleep 5
           if(@(Get-Process Edulab).Count -ne 1){ Write-Error 'Mở hai bản cùng lúc' }
           Stop-Process -Name Edulab
