@@ -1,0 +1,518 @@
+## Ví dụ	## Example	## 示例
+(bản sao)	(copy)	（副本）
++ Thẻ	+ Tag	+ 标签
+- Người dùng sẽ gửi …	- The user will send …	- 用户会发送……
+- Trả lời bằng ngôn ngữ của người dùng.	- Reply in the user's language.	- 用用户的语言回复。
+AI Cá Nhân	My AI	个人 AI
+Bạn là …	You are …	你是……
+Bản sao của {0}	Copy of {0}	{0} 的副本
+Bảng	Table	表格
+Bắt đầu từ trang trống, một khung có sẵn, hoặc bản sao của AI đang dùng rồi sửa theo ý bạn.	Start from a blank page, a ready outline, or a copy of a trained AI and make it yours.	从空白页、现成框架或已有 AI 的副本开始，按你的想法修改。
+Bỏ ghim	Unpin	取消置顶
+Bỏ thẻ	Remove tag	移除标签
+Chép	Copy	复制
+Chép nội dung và mở trang Gemini	Copy the text and open the Gemini page	复制内容并打开 Gemini 页面
+Chưa có gì thay đổi so với v{0}.	Nothing has changed since v{0}.	与 v{0} 相比没有变化。
+Chưa lưu phiên bản nào. Nội dung vẫn được tự lưu khi bạn viết.	No saved versions yet. Your text is still saved as you type.	尚未保存任何版本，但你输入时内容会自动保存。
+Chưa lưu được. {0}	Not saved. {0}	未能保存。{0}
+Chưa đặt tên	Untitled	未命名
+Chỉ nhận file .txt hoặc .md.	Only .txt and .md files work here.	仅支持 .txt 或 .md 文件。
+Chọn khối	Choose a block	选择内容块
+Cột 1	Column 1	列 1
+Cột 2	Column 2	列 2
+Cột 3	Column 3	列 3
+Danh sách	Bulleted list	无序列表
+Danh sách số	Numbered list	编号列表
+File {0} quá dài cho một trang.	{0} is too long for one page.	{0} 太长，无法放入一页。
+Ghim lên đầu	Pin to top	置顶
+Gửi cho admin góp ý	Send to the admin as feedback	作为反馈发给管理员
+Hãy đưa trang vào thùng rác trước.	Move the page to the trash first.	请先将页面移入回收站。
+Khôi phục	Restore	恢复
+Không có lựa chọn phù hợp.	Nothing matches.	没有匹配项。
+Không có trang nào khớp.	No matching pages.	没有匹配的页面。
+Không tìm thấy trang này.	This page was not found.	找不到此页面。
+Khu riêng của bạn để viết instruction, nháp hoặc ghi tạm. Mọi thứ chỉ nằm trên máy này, admin và người khác không thấy.	Your own space for instructions, drafts and quick notes. Everything stays on this computer. Admins and other people cannot see it.	你的专属空间，可编写指令、草稿或临时笔记。所有内容仅保存在本机，管理员和其他人都看不到。
+Khung instruction	Instruction outline	指令框架
+Khối	Block	内容块
+Khối mã	Code block	代码块
+Kéo để dời, bấm để mở tùy chọn	Drag to move, click for options	拖动以移动，点击查看选项
+Loại	Type	类型
+Lưu phiên bản	Save version	保存版本
+Mẫu hỏi đáp	Question and answer	问答示例
+Mục lục	Outline	目录
+Ngày hôm nay	Today's date	今天日期
+Người dùng: 	User: 	用户：
+Nháp	Draft	草稿
+Nhân đôi	Duplicate	复制一份
+Quay lại	Back	返回
+Số từ	Words	字数
+Sửa lần cuối	Last edited	最后编辑
+Thêm khối bên dưới	Add a block below	在下方添加内容块
+Thêm thẻ	Add tag	添加标签
+Thùng rác trống.	The trash is empty.	回收站为空。
+Thùng rác. Trang được giữ 30 ngày.	Trash. Pages are kept for 30 days.	回收站，页面保留 30 天。
+Thả file để thêm vào AI Cá Nhân	Drop files to add them to My AI	松开文件以添加到个人 AI
+Tiêu đề lớn	Large heading	大标题
+Tiêu đề nhỏ	Small heading	小标题
+Tiêu đề vừa	Medium heading	中标题
+Trang mới	New page	新页面
+Trang này chưa có nội dung.	This page is empty.	此页面没有内容。
+Trang trống	Blank page	空白页
+Trang và mọi phiên bản của nó sẽ mất, không lấy lại được.	The page and all its versions will be gone for good.	页面及其所有版本将被永久删除，无法恢复。
+Trích dẫn	Quote	引用
+Tìm theo tên hoặc thẻ	Search by name or tag	按名称或标签搜索
+Tùy chọn	Options	选项
+Tùy chọn khối	Block options	内容块选项
+Tạm	Scratch	临时
+Tạo trang đầu tiên	Create your first page	创建第一个页面
+Tải file lên	Upload files	上传文件
+Tự lưu trước khi khôi phục	Saved automatically before restoring	恢复前自动保存
+Viết AI của riêng bạn	Write your own AI	编写你自己的 AI
+Viết gì đó, hoặc gõ / để chọn khối	Write something, or type / for blocks	输入内容，或键入 / 选择内容块
+Việc cần làm	To-do	待办事项
+Vài chữ để sau này bạn nhớ bản này đổi gì.	A few words to remember what changed.	简单记录此版本的更改，方便日后查看。
+Văn bản	Text	文本
+Xuất file .md	Export .md	导出 .md
+Xuất file .txt	Export .txt	导出 .txt
+Xóa hẳn	Delete forever	永久删除
+Xóa hẳn trang này?	Delete this page forever?	永久删除此页面？
+{0} ký tự	{0} characters	{0} 个字符
+Đang lưu…	Saving…	正在保存……
+Đây sẽ là phiên bản {0}.	This will be version {0}.	这将是版本 {0}。
+Đã chép nội dung	Text copied	内容已复制
+Đã chép nội dung và mở trang	Text copied and page opened	已复制内容并打开页面
+Đã dùng lại v{0}	v{0} is back in use	已恢复 v{0}
+Đã khôi phục trang	Page restored	页面已恢复
+Đã lưu	Saved	已保存
+Đã lưu vào thư mục tải về	Saved to your Downloads folder	已保存到下载文件夹
+Đã nhân đôi	Duplicated	已复制一份
+Đã thêm {0} trang	{0} pages added	已添加 {0} 个页面
+Đã đưa vào thùng rác. Giữ trong 30 ngày	Moved to the trash for 30 days	已移入回收站，保留 30 天
+Đóng băng nội dung hiện tại thành một phiên bản để sau này xem lại hoặc khôi phục.	Keeps the current text as a version you can view or restore later.	将当前内容保存为一个版本，日后可查看或恢复。
+Đưa vào thùng rác	Move to trash	移入回收站
+Đường kẻ	Divider	分隔线
+Đổi biểu tượng	Change icon	更换图标
+AI trả lời	AI replies	AI 回复
+Bạn gửi	You send	你发送
+Bạn muốn làm gì?	What do you want to do?	你想做什么？
+Câu hỏi hay gặp	Common questions	常见问题
+Chưa có hướng dẫn	No guide yet	暂无教程
+Hướng dẫn sẽ hiện khi app nhận được dữ liệu từ GitHub.	The guide appears once the app receives data from GitHub.	应用从 GitHub 获取数据后，教程会显示在这里。
+Chọn việc bạn muốn làm để xem hướng dẫn từng bước bằng hình.	Pick a job to see an illustrated step by step guide.	选择你要做的事，查看图文分步教程。
+Mở AI này	Open this AI	打开此 AI
+Dùng Edulab	Using Edulab	使用 Edulab
+Xem hướng dẫn từng bước	See the step by step guide	查看分步教程
+Tạo dự án mới	New project	新建项目
+Tạo dự án	Create project	创建项目
+Tên dự án	Project name	项目名称
+Nơi lưu	Save in	保存位置
+Nếu tên bắt đầu bằng mã như EE722, app điền luôn mã đó vào các file mẫu.	If the name starts with a code such as EE722, the app fills it into the form files.	如果名称以 EE722 这样的代码开头，应用会自动填入表单文件。
+App tạo một thư mục mới tại đây, có đủ bộ khung của template.	The app creates a new folder here with the full template structure.	应用会在此处新建文件夹，包含模板的完整结构。
+Đã tạo dự án {0}	Project {0} created	已创建项目 {0}
+Hãy đặt tên cho dự án.	Give the project a name.	请为项目命名。
+Đã có {0} ở nơi này. Hãy chọn tên khác.	{0} already exists here. Choose another name.	此处已存在 {0}，请换一个名称。
+Hãy lưu dự án bên ngoài thư mục Template.	Save the project outside the template folder.	请将项目保存在模板文件夹之外。
+Thư mục Template trên máy thiếu file {0}.	The template folder on this computer is missing {0}.	本机模板文件夹缺少 {0}。
+Còn {0} mục nữa trong thư mục.	{0} more items in the folder.	文件夹中还有 {0} 项。
+{0} thư mục	{0} folders	{0} 个文件夹
+1. Tạo một kho riêng tư trên GitHub, tick Add a README file.	1. Create a private GitHub repository and tick Add a README file.	1. 在 GitHub 上创建私有仓库，并勾选 Add a README file。
+2. Tạo một khóa chỉ chọn kho đó, cho Contents quyền Read and write.	2. Create a token for that repository only, with Contents set to Read and write.	2. 创建仅限该仓库的密钥，并将 Contents 设为 Read and write。
+AI liên quan	Related AIs	相关 AI
+AI này chưa có phần giới thiệu.	This AI has no introduction yet.	这个 AI 还没有介绍。
+AI sẽ tự xuất hiện khi có bản đầu tiên trên GitHub.	AIs appear here once the first version is on GitHub.	GitHub 上有首个版本后，AI 会自动出现。
+AI đã train	Trained AIs	已训练的 AI
+Admin chưa mở mục góp ý.	The admin has not opened feedback yet.	管理员尚未开启反馈。
+App chạy nền ở khay hệ thống để báo khi có bản mới.	Runs in the system tray and tells you about new versions.	在系统托盘后台运行，有新版本时提醒你。
+App không còn bản lưu của file này.	The app no longer has a saved copy of this file.	应用已没有该文件的备份。
+App đoán chủ đề từ nội dung bạn viết để admin dễ sắp xếp.	The app guesses topics from what you write so the admin can sort feedback.	应用根据你写的内容推测主题，方便管理员整理。
+Bạn là admin. Máy này đăng được lên GitHub.	You are an admin. This computer can publish to GitHub.	你是管理员，本机可以发布到 GitHub。
+Bạn là người dùng.	You are a user.	你是普通用户。
+Bạn muốn	You want to	你想要
+Bạn muốn AI nào làm tốt hơn? Hãy là người đầu tiên gửi góp ý.	Which AI should do better? Be the first to send feedback.	想让哪个 AI 做得更好？来提交第一条反馈吧。
+Bạn đang có quyền admin	You now have admin rights	你已获得管理员权限
+Bạn đã sửa file này: {0}.	You edited this file: {0}.	你修改了此文件：{0}。
+Bấm sau khi đã dán và lưu trên Gemini.	Click after you have pasted and saved it in Gemini.	在 Gemini 中粘贴并保存后点击。
+Bấm vào một file để mở vị trí của nó trong máy.	Click a file to show it in its folder.	点击文件可打开其所在位置。
+Bắt file AI mới trong thư mục tải về	Pick up new AI files from Downloads	自动识别下载文件夹中的新 AI 文件
+Bắt đầu	Start	开始
+Bỏ	Removed	移除
+Bỏ file này	Remove this file	移除此文件
+Bỏ khỏi Sắp tới	Remove from Upcoming	从“即将推出”中移除
+Bối cảnh	Setting	场景
+Bớt	Remove	删减
+Cho AI nào	For which AI	针对哪个 AI
+Chào mừng đến với Edulab	Welcome to Edulab	欢迎使用 Edulab
+Chép mã	Copy code	复制代码
+Chép nội dung	Copy prompt	复制内容
+Chép toàn bộ prompt của AI này để dán vào Gemini.	Copies this AI's full prompt so you can paste it into Gemini.	复制该 AI 的完整提示词，粘贴到 Gemini 即可。
+Chưa chọn thư mục AI. Mở Cài đặt để chọn.	No AI folder chosen. Open Settings to pick one.	尚未选择 AI 文件夹，请在设置中选择。
+Chưa có AI nào	No AIs yet	还没有 AI
+Chưa có góp ý nào	No feedback yet	还没有反馈
+Chưa có link GitHub. Mở Cài đặt để dán link.	No GitHub link yet. Open Settings to paste it.	还没有 GitHub 链接，请在设置中粘贴。
+Chưa có template	No template yet	还没有模板
+Chưa có thay đổi nào sắp tới	Nothing upcoming yet	暂无即将推出的更改
+Chưa có thông báo nào.	No notifications yet.	暂无通知。
+Chưa cập nhật được template, có thể một file đang mở. {0}	The template could not be updated. A file may be open. {0}	模板未能更新，可能有文件正在打开。{0}
+Chưa dán bản nào	Nothing pasted yet	尚未粘贴任何版本
+Chưa thấy file AI nào trong thư mục này.	No AI files found in this folder.	此文件夹中没有找到 AI 文件。
+Chỉ admin mới làm được việc này.	Only an admin can do this.	只有管理员才能执行此操作。
+Chọn	Browse	选择
+Chọn file bạn đã sửa. App so với bản cũ rồi đề xuất số phiên bản.	Pick the file you edited. The app compares it with the old version and suggests a number.	选择你修改过的文件，应用会与旧版比较并建议版本号。
+Chọn folder bạn đã chỉnh sửa. App so với bản trên GitHub và chỉ tải lên phần thay đổi.	Pick the folder you edited. The app compares it with GitHub and uploads only what changed.	选择你修改过的文件夹，应用会与 GitHub 比较并只上传更改部分。
+Chọn folder template để đưa lên GitHub. Mọi người dùng Edulab sẽ tự nhận được.	Pick the template folder to put on GitHub. Everyone using Edulab receives it automatically.	选择模板文件夹上传到 GitHub，所有 Edulab 用户都会自动收到。
+Chọn thư mục	Choose a folder	选择文件夹
+Chọn thư mục chứa các file AI để bắt đầu.	Choose the folder that holds your AI files to begin.	选择存放 AI 文件的文件夹即可开始。
+Chọn được nhiều AI cùng lúc.	You can choose several AIs.	可以同时选择多个 AI。
+Chờ duyệt	Pending	待审核
+Cài đặt	Settings	设置
+Các AI đã được train. Bấm vào một AI để xem nó làm được gì.	Your trained AIs. Click one to see what it can do.	已训练好的 AI，点击查看它能做什么。
+Các AI đã được train. Bấm vào một AI để xem nó làm được gì. Chấm xanh là trang Gemini chưa có bản mới nhất.	Your trained AIs. Click one to see what it can do. A blue dot means the Gemini page does not have the latest version.	已训练好的 AI，点击查看它能做什么。蓝点表示 Gemini 页面还不是最新版本。
+Các việc AI này xử lý được. Dán nội dung AI vào Gemini rồi giao đúng những việc này.	Jobs this AI handles. Paste the AI into Gemini, then give it any of these.	该 AI 能处理的工作。把它粘贴到 Gemini 后即可交给它这些任务。
+Còn {0} skill Gemini cần dán lại.	{0} Gemini skills still need the new version.	还有 {0} 个 Gemini 技能需要重新粘贴。
+Có bản mới	New version available	有新版本
+Có lỗi	Something went wrong	出错了
+Có lỗi: {0}	Something went wrong: {0}	出错了：{0}
+Có người khác đang đăng cùng lúc. Hãy thử lại sau ít phút.	Someone else is publishing right now. Try again in a few minutes.	有人正在同时发布，请几分钟后重试。
+Có sẵn trong thư mục	Already in the folder	文件夹中已有
+Cảm xúc	Emotion	情绪
+Cập nhật	Update	更新
+Cập nhật gần nhất	Last update	最近更新
+Cập nhật gần đây	Recent updates	近期更新
+Cập nhật lên {0}	Update to {0}	更新到 {0}
+Duyệt	Approve	通过
+Dùng lại bản cũ	Older version reused	沿用旧版本
+Dùng lại bản này	Use this version	使用此版本
+Dùng và phiên bản	Use and versions	使用与版本
+Dạng EDU-XXXXX-XXXXX-XXXXX-XXXXX, do admin chính tạo trong Cài đặt.	Looks like EDU-XXXXX-XXXXX-XXXXX-XXXXX. The main admin creates it in Settings.	格式为 EDU-XXXXX-XXXXX-XXXXX-XXXXX，由主管理员在设置中生成。
+Dữ liệu trên GitHub không hợp lệ.	The data on GitHub is not valid.	GitHub 上的数据无效。
+Dữ liệu trên GitHub không đúng định dạng.	The data on GitHub has the wrong format.	GitHub 上的数据格式不正确。
+Edulab đã tắt. Hãy mở lại app.	Edulab has closed. Open the app again.	Edulab 已关闭，请重新打开应用。
+Phiên này đã hết. Đóng cửa sổ rồi mở lại Edulab.	This session has ended. Close the window and open Edulab again.	此会话已结束，请关闭窗口后重新打开 Edulab。
+File	Files	文件
+File do người dùng khác gửi. Chỉ mở file khi bạn tin người gửi.	Files sent by other users. Open them only if you trust the sender.	其他用户发送的文件，仅在信任发送者时打开。
+File không có thay đổi nào.	The file has no changes.	文件没有更改。
+File mới đã nằm trong thư mục.	The new file is in its folder.	新文件已放入文件夹。
+File này không có nội dung.	This file is empty.	此文件没有内容。
+File template tải về không khớp mã kiểm tra: {0}	A template file failed its check: {0}	模板文件校验失败：{0}
+File tải về không khớp mã kiểm tra, app sẽ tải lại.	The download failed its check. The app will try again.	下载的文件校验失败，应用将重新下载。
+File {0} chưa tải xong. Hãy chọn lại.	{0} did not finish loading. Pick it again.	{0} 尚未加载完成，请重新选择。
+File {0} không có nội dung.	{0} is empty.	{0} 没有内容。
+File đang được thêm. Hãy chờ một chút.	Files are still being added. Wait a moment.	文件正在添加，请稍候。
+Folder	Folder	文件夹
+Folder chưa có file nào.	The folder has no files.	文件夹中没有文件。
+Folder giống hệt bản trên GitHub.	The folder matches the version on GitHub.	文件夹与 GitHub 上的版本完全相同。
+Folder mẫu dùng chung cho dự án. Khi admin cập nhật, máy của mọi người tự nhận bản mới.	A shared folder of project templates. When the admin updates it, everyone gets the new version.	项目共用的模板文件夹。管理员更新后，所有人的电脑会自动收到新版本。
+Ghi chú	Note	备注
+Ghi file không trọn vẹn: {0}	The file was not written completely: {0}	文件写入不完整：{0}
+Giao diện	Appearance	外观
+GitHub báo lỗi {0}. Hãy thử lại sau.	GitHub returned error {0}. Try again later.	GitHub 返回错误 {0}，请稍后重试。
+GitHub chưa đồng bộ xong bản mới, app sẽ thử lại.	GitHub is still syncing the new version. The app will try again.	GitHub 尚未同步完新版本，应用将重试。
+GitHub chưa đồng bộ xong template, app sẽ thử lại.	GitHub is still syncing the template. The app will try again.	GitHub 尚未同步完模板，应用将重试。
+GitHub đã có đúng bản này.	GitHub already has this version.	GitHub 上已有此版本。
+Giới thiệu	About	介绍
+Góc máy	Camera angle	机位
+Góp ý	Feedback	反馈
+Góp ý chờ duyệt	Pending feedback	待审核反馈
+Góp ý của bạn đã được duyệt	Your feedback was approved	你的反馈已通过
+Góp ý của bạn đã được thêm	Your feedback was added	你的反馈已采纳
+Góp ý mới	New feedback	新反馈
+Góp ý theo chủ đề	Feedback by topic	按主题统计的反馈
+Góp ý, file và hình ảnh của mọi người sẽ nằm trong một kho GitHub riêng.	Everyone's feedback, files and images go to a separate GitHub repository.	所有人的反馈、文件和图片都会存放在单独的 GitHub 仓库中。
+Gửi góp ý	Send feedback	提交反馈
+Gửi kèm prompt của bạn, cả folder, hình ảnh hoặc video. Mỗi file tối đa 40 MB.	Attach your prompt, a whole folder, images or videos. Up to 40 MB per file.	可附上你的提示词、整个文件夹、图片或视频，每个文件最大 40 MB。
+Gửi mã này cho người bạn muốn trao quyền admin. Mã chỉ hiện một lần.	Give this code to the person you want as admin. It is shown only once.	把此代码发给你想授予管理员权限的人。代码只显示一次。
+Gửi yêu cầu thêm, sửa hoặc bớt cho các AI. Admin sẽ duyệt và báo lại khi đã thêm.	Ask to add, change or remove something in the AIs. The admin reviews it and you are told when it is added.	向 AI 提出新增、修改或删减的需求。管理员审核后，采纳时会通知你。
+Hiện lại hộp chọn Sử dụng hoặc Admin mỗi lần mở app.	Shows the user or admin choice each time the app opens.	每次打开应用时重新显示用户或管理员选择框。
+Hành động	Action	动作
+Hãy bấm Kiểm tra ngay rồi thử lại.	Check for updates, then try again.	请先检查更新，然后重试。
+Hãy chọn ít nhất một AI.	Choose at least one AI.	请至少选择一个 AI。
+Hãy hoàn tất phần thiết lập trước.	Finish setup first.	请先完成设置。
+Hãy nhập mã admin.	Enter the admin code.	请输入管理员代码。
+Hãy nhập tiêu đề.	Enter a title.	请输入标题。
+Hãy nhập đường dẫn đầy đủ của thư mục AI.	Enter the full path of the AI folder.	请输入 AI 文件夹的完整路径。
+Hãy viết nội dung góp ý.	Write your feedback.	请填写反馈内容。
+Hãy đặt tên cho liên kết.	Give the link a name.	请为链接命名。
+Hôm nay	Today	今天
+Hôm qua	Yesterday	昨天
+Hơn một nửa số file cũ không có trong folder này. Hãy chắc rằng bạn chọn đúng folder.	More than half of the old files are missing from this folder. Make sure it is the right one.	此文件夹缺少一半以上的旧文件，请确认选择了正确的文件夹。
+Hỏi vai trò khi khởi động	Ask for role at startup	启动时询问身份
+Hủy	Cancel	取消
+Khi admin lên kế hoạch, bạn sẽ thấy ở đây.	Plans from the admin will show up here.	管理员制定计划后会显示在这里。
+Khi admin tải file AI từ chat về, app tự cài bản mới.	When an admin downloads an AI file from a chat, the app installs it.	管理员从聊天中下载 AI 文件后，应用会自动安装新版本。
+Khi có AI, biểu đồ và cập nhật sẽ hiện ở đây.	Charts and updates appear here once you have an AI.	有了 AI 之后，图表和更新会显示在这里。
+Kho GitHub riêng để nhận góp ý từ mọi người.	A separate GitHub repository that collects feedback.	用于收集所有人反馈的单独 GitHub 仓库。
+Kho góp ý	Feedback repository	反馈仓库
+Kho góp ý phải khác kho chính, vì mọi người dùng đều ghi được vào đó.	The feedback repository must differ from the main one, because every user can write to it.	反馈仓库必须与主仓库不同，因为所有用户都能写入。
+Kho này chưa có mã admin nào.	This repository has no admin code yet.	此仓库还没有管理员代码。
+Khóa của kho góp ý	Feedback repository token	反馈仓库密钥
+Khóa này ghi được cả vào kho chính. Hãy tạo khóa khác chỉ chọn kho góp ý.	This token can also write to the main repository. Create one for the feedback repository only.	此密钥也能写入主仓库，请另建仅限反馈仓库的密钥。
+Khóa này được phát cho mọi máy dùng Edulab để gửi góp ý, nên chỉ được mở đúng kho góp ý.	Every copy of Edulab uses this token to send feedback, so it must open only the feedback repository.	所有 Edulab 都用此密钥提交反馈，因此只能访问反馈仓库。
+Khóa trong đường link không khớp với dữ liệu trên GitHub. Hãy dán lại đúng link.	The key in the link does not match the data on GitHub. Paste the correct link again.	链接中的密钥与 GitHub 上的数据不匹配，请重新粘贴正确的链接。
+Khóa đăng chưa có quyền ghi vào kho này. Khi tạo khóa, chọn đúng kho và cho Contents quyền Read and write.	This token cannot write to the repository. When creating it, pick the right repository and set Contents to Read and write.	此密钥没有该仓库的写入权限。创建时请选择正确的仓库，并将 Contents 设为 Read and write。
+Khóa đăng sai hoặc đã hết hạn. Hãy tạo khóa mới trong Cài đặt.	The token is wrong or has expired. Create a new one in Settings.	密钥错误或已过期，请在设置中创建新的密钥。
+Khôi phục bản gốc	Restore original	恢复原版
+Không bắt buộc. Giúp admin biết hỏi lại ai.	Optional. Helps the admin know who to ask.	选填，方便管理员联系你。
+Không còn bản nào đang chờ.	Nothing is waiting any more.	没有等待中的版本。
+Không còn file của v{0} trong thư mục {1}.	The file for v{0} is no longer in the {1} folder.	{1} 文件夹中已没有 v{0} 的文件。
+Không có bản nào trước v{0} trên máy để so sánh.	There is no version before v{0} on this computer to compare.	本机没有 v{0} 之前的版本可供比较。
+Không có góp ý nào ở mục này.	No feedback here.	此处没有反馈。
+Không có mô tả	No description	没有说明
+Không hiện lại khi khởi động	Do not show this at startup	启动时不再显示
+Không kết nối được GitHub. App sẽ tự thử lại.	Cannot reach GitHub. The app will try again.	无法连接 GitHub，应用会自动重试。
+Không kết nối được GitHub. Hãy kiểm tra mạng rồi thử lại.	Cannot reach GitHub. Check your connection and try again.	无法连接 GitHub，请检查网络后重试。
+Không mở được thư mục AI: {0}	Cannot open the AI folder: {0}	无法打开 AI 文件夹：{0}
+Không thấy file trong thư mục.	The file is missing from its folder.	文件夹中找不到该文件。
+Không thấy folder này.	This folder was not found.	找不到此文件夹。
+Không thấy thư mục này.	This folder was not found.	找不到此文件夹。
+Không thấy thư mục tải về: {0}	Downloads folder not found: {0}	找不到下载文件夹：{0}
+Không tìm thấy AI này trong app.	This AI is not in the app.	应用中找不到此 AI。
+Không tìm thấy file này.	This file was not found.	找不到此文件。
+Không tìm thấy góp ý này.	This feedback was not found.	找不到此反馈。
+Không đọc được {0}. Hãy đóng file đó rồi thử lại.	Cannot read {0}. Close the file and try again.	无法读取 {0}，请关闭该文件后重试。
+Kiểm tra cập nhật	Check for updates	检查更新
+Kịch bản	Script	剧本
+Link GitHub	GitHub link	GitHub 链接
+Link GitHub cần có dạng https://github.com/tên/repo#khóa. Hãy dán đủ cả phần sau dấu #.	The link should look like https://github.com/name/repo#key. Paste everything, including the part after #.	链接格式应为 https://github.com/名称/仓库#密钥，请完整粘贴 # 之后的部分。
+Liên kết Gemini	Gemini links	Gemini 链接
+Làm được gì	What it can do	它能做什么
+Lưu	Save	保存
+Lưu thành {0}	Save as {0}	保存为 {0}
+Lưu về máy	Save to computer	保存到电脑
+Lệnh không tồn tại.	Unknown command.	命令不存在。
+Lệnh và quy trình	Commands and workflow	命令与流程
+Lịch sử	History	历史
+Lỗi	Bug	错误
+Lỗi khi kiểm tra: {0}	Error while checking: {0}	检查时出错：{0}
+Lỗi khi đọc GitHub: {0}	Error reading GitHub: {0}	读取 GitHub 时出错：{0}
+Lời thoại	Dialogue	台词
+Máy bạn không có file của v{0}.	This computer does not have the file for v{0}.	本机没有 v{0} 的文件。
+Máy này chưa có khóa đăng.	This computer has no publishing rights.	本机没有发布权限。
+Máy này đang có quyền admin.	This computer has admin rights.	本机拥有管理员权限。
+Mã admin	Admin code	管理员代码
+Mã admin không đúng.	The admin code is wrong.	管理员代码不正确。
+Mã admin mới	New admin code	新的管理员代码
+Mã do admin chính tạo trong Cài đặt. Có mã thì mới thêm, sửa và đăng được prompt.	Created by the main admin in Settings. It is needed to add, edit and publish prompts.	由主管理员在设置中生成。有代码才能新增、修改和发布提示词。
+Mã được Windows mã hóa và chỉ lưu trên máy này.	The code is encrypted by Windows and kept on this computer only.	代码由 Windows 加密，仅保存在本机。
+Mô tả	Description	说明
+Mùa và thời tiết	Season and weather	季节与天气
+Mọi người đang muốn thay đổi điều gì nhiều nhất.	What people most want to change.	大家最想改变的内容。
+Mỗi góp ý tối đa 300 file.	Up to 300 files per feedback.	每条反馈最多 300 个文件。
+Mới	New	新增
+Mở	Open	打开
+Mở Edulab	Open Edulab	打开 Edulab
+Mở cùng Windows	Start with Windows	随 Windows 启动
+Mở mục góp ý	Open feedback	开启反馈
+Mở thư mục	Open folder	打开文件夹
+Mở trang chỉnh sửa skill trên Gemini rồi chép địa chỉ trên thanh trình duyệt.	Open the skill's edit page in Gemini and copy the address from the browser.	在 Gemini 中打开技能编辑页面，复制浏览器地址栏中的网址。
+Mở trang tạo kho	Open repository page	打开创建仓库页面
+Mở trang tạo khóa	Open token page	打开创建密钥页面
+Mục góp ý chưa mở	Feedback is not open yet	反馈尚未开启
+Mục góp ý đã mở	Feedback is open	反馈已开启
+Mục này mở khi admin nối kho nhận góp ý.	This opens when the admin connects a feedback repository.	管理员连接反馈仓库后，此处将会开启。
+Ngôn ngữ	Language	语言
+Người dùng xem và dùng AI, gửi góp ý. Admin thêm, sửa và đăng được.	Users view and use AIs and send feedback. Admins can add, edit and publish.	用户可查看和使用 AI 并提交反馈；管理员可新增、修改和发布。
+Nhân vật	Character	角色
+Nhập folder	Import folder	导入文件夹
+Nhập folder template	Import template folder	导入模板文件夹
+Nhập lại folder	Reimport folder	重新导入文件夹
+Nhập mã admin	Enter admin code	输入管理员代码
+Nhật ký	Activity log	日志
+Những thay đổi sẽ có trong các bản cập nhật tới. Góp ý được duyệt cũng tự vào đây.	Changes coming in the next updates. Approved feedback lands here too.	后续更新中将推出的更改，已通过的反馈也会自动出现在这里。
+Nâng cao	Advanced	高级
+Nơi app nhận bản mới. Link do admin gửi, cần dán đủ cả phần sau dấu #.	Where the app gets new versions. The admin sends you this link. Paste all of it, including the part after #.	应用获取新版本的地址，由管理员提供，请完整粘贴 # 之后的部分。
+Nơi lưu các file AI trên máy bạn. Mỗi thư mục con là một AI.	Where AI files are kept on your computer. Each subfolder is one AI.	AI 文件在你电脑上的存放位置，每个子文件夹对应一个 AI。
+Nơi lưu folder mẫu dùng chung. Để trống thì nằm cạnh thư mục AI.	Where the shared template folder is kept. Leave empty to place it next to the AI folder.	共用模板文件夹的存放位置，留空则放在 AI 文件夹旁边。
+Nạp bản sửa	Load edited file	载入修改版
+Nạp từ file	Loaded from a file	从文件载入
+Nối một kho GitHub riêng để mọi người gửi góp ý, file và hình ảnh.	Connect a separate GitHub repository so people can send feedback, files and images.	连接单独的 GitHub 仓库，让大家提交反馈、文件和图片。
+Nội dung	Details	内容
+Nội dung giống hệt v{0} đang dùng.	The content is identical to v{0}.	内容与正在使用的 v{0} 完全相同。
+Nội dung quá dài. Hãy gửi phần dài dưới dạng file.	The text is too long. Send the long part as a file.	内容太长，请将较长部分以文件形式发送。
+Phiên bản	Versions	版本
+Phiên bản {0}	Version {0}	版本 {0}
+Phong cách hình	Visual style	画面风格
+Skill cần dán lại	Skills to repaste	需重新粘贴的技能
+So với v{0}	Compared with v{0}	与 v{0} 相比
+Sáng	Light	浅色
+Sắp có thay đổi mới	A new change is coming	即将有新更改
+Sắp tới	Upcoming	即将推出
+Sẽ làm	Planned	计划中
+Số cuối tăng khi sửa ít, số giữa tăng khi sửa nhiều. Tới x.9 thì lên số lớn kế tiếp.	The last number rises for small edits, the middle one for big edits. After x.9 comes the next whole number.	小修改增加末位，大修改增加中间位，到 x.9 后进入下一个大版本。
+Số lần cập nhật mỗi tuần	Updates per week	每周更新次数
+Số từ trong bản đang dùng của từng AI. Prompt càng dài thì càng nhiều quy tắc.	Words in each AI's current version. A longer prompt holds more rules.	每个 AI 当前版本的字数，提示词越长，规则越多。
+Sử dụng	Use Edulab	开始使用
+Sửa	Change	修改
+Sửa liên kết	Edit link	编辑链接
+Sửa nhiều	Big edit	大修改
+Sửa tay	Edited by hand	手动修改
+Sửa tay trong thư mục	Edited by hand in the folder	在文件夹中手动修改
+Sửa thay đổi sắp tới	Edit upcoming change	编辑即将推出的更改
+Sửa ít	Small edit	小修改
+Template sẽ tự xuất hiện khi admin đăng lên.	The template appears once the admin publishes it.	管理员发布后，模板会自动出现。
+Template trên GitHub không hợp lệ.	The template on GitHub is not valid.	GitHub 上的模板无效。
+Template đã lên v{0}	Template updated to v{0}	模板已更新到 v{0}
+Template: cập nhật v{0}	Template: updated to v{0}	模板：已更新到 v{0}
+Template: đã đăng v{0} lên GitHub	Template: published v{0} to GitHub	模板：已将 v{0} 发布到 GitHub
+Theo máy	System	跟随系统
+Thiết lập	Set up	设置
+Thiết lập Edulab	Set up Edulab	设置 Edulab
+Thoát	Quit	退出
+Thoát quyền admin	Leave admin	退出管理员
+Thêm	Add	新增
+Thêm file	Add file	添加文件
+Thêm file AI đầu tiên, hoặc kéo file thả vào đây.	Add your first AI file, or drop one here.	添加第一个 AI 文件，或将文件拖放到这里。
+Thêm link	Add link	添加链接
+Thêm link GitHub để nhận template dùng chung.	Add the GitHub link to receive the shared template.	添加 GitHub 链接以接收共用模板。
+Thêm liên kết Gemini	Add a Gemini link	添加 Gemini 链接
+Thêm thay đổi	Add change	添加更改
+Thêm thay đổi sắp tới	Add upcoming change	添加即将推出的更改
+Thêm trang chỉnh sửa skill để mở nhanh mỗi khi có bản mới.	Add the skill's edit page to open it quickly for every new version.	添加技能编辑页面，每次有新版本时即可快速打开。
+Thêm vào Edulab với phiên bản {0}.	Adds it to Edulab as version {0}.	以版本 {0} 添加到 Edulab。
+Thêm điều bạn định làm để mọi người biết trước.	Add what you plan to do so people know in advance.	添加你的计划，让大家提前知道。
+Thông báo	Notifications	通知
+Thư mục AI	AI folder	AI 文件夹
+Thư mục Template	Template folder	模板文件夹
+Thư mục Template phải là đường dẫn đầy đủ và tách riêng với thư mục AI.	The template folder needs a full path outside the AI folder.	模板文件夹必须使用完整路径，且与 AI 文件夹分开。
+Thư mục chưa có, Edulab sẽ tạo.	The folder does not exist. Edulab will create it.	文件夹不存在，Edulab 会自动创建。
+Thư mục có hơn 5000 file. Hãy chọn đúng thư mục template.	The folder has more than 5000 files. Pick the template folder.	文件夹中的文件超过 5000 个，请选择正确的模板文件夹。
+Thư mục này chưa có file nào.	This folder has no files.	此文件夹中没有文件。
+Thư mục này giống hệt template đang có trên GitHub.	This folder matches the template on GitHub.	此文件夹与 GitHub 上的模板完全相同。
+Thư mục tải về	Downloads folder	下载文件夹
+Thả file để cập nhật AI	Drop a file to update an AI	松开文件以更新 AI
+Thấy {0} trong Downloads nhưng chưa thuộc AI nào. Bấm Nạp file nếu muốn thêm.	Found {0} in Downloads, but it belongs to no AI. Use Add file to add it.	在下载文件夹中发现 {0}，但不属于任何 AI。如需添加，请点击“添加文件”。
+Thời lượng và nhịp	Length and pace	时长与节奏
+Tiêu đề	Title	标题
+Toàn cảnh các AI, tốc độ cập nhật và góp ý của mọi người.	Your AIs, how fast they change and what people ask for, at a glance.	一览所有 AI、更新速度和大家的反馈。
+Trang này chưa có v{0}. Bấm để chép nội dung và mở trang.	This page does not have v{0}. Click to copy the prompt and open the page.	此页面还不是 v{0}。点击可复制内容并打开页面。
+Trang phục	Outfit	服装
+Trạng thái	Status	状态
+Trở thành admin	Become an admin	成为管理员
+Tuần này	This week	本周
+Tuần {0}	Week of {0}	{0} 当周
+Tên	Name	名称
+Tên bạn tự đặt để nhận ra trang này.	Any name that helps you recognise the page.	自定义名称，方便识别此页面。
+Tên của bạn	Your name	你的名字
+Tên file chưa có số phiên bản. Hãy bấm Nạp file ở đúng dòng AI cần cập nhật.	The file name has no version number. Open the AI you want to update and load the file there.	文件名没有版本号，请在要更新的 AI 中载入该文件。
+Tên file không dùng được: {0}	This file name cannot be used: {0}	无法使用此文件名：{0}
+Tên kho góp ý cần có dạng tên/kho.	The feedback repository should look like name/repository.	反馈仓库的格式应为 名称/仓库。
+Tìm thấy {0} AI	Found {0} AIs	找到 {0} 个 AI
+Tính theo mọi phiên bản của các AI trong 12 tuần gần đây. Rê chuột vào từng cột để xem AI nào.	Counts every AI version in the last 12 weeks. Hover a column to see which AIs.	统计最近 12 周所有 AI 的版本。将鼠标悬停在柱上查看具体 AI。
+Tôi là admin	I am an admin	我是管理员
+Tôi là admin đầu tiên	I am the first admin	我是首位管理员
+Tạo một khóa trên GitHub: ở Repository access chọn đúng kho {0}, cho Contents quyền Read and write. Dán khóa đó vào ô trên.	Create a token on GitHub: under Repository access pick {0}, and set Contents to Read and write. Paste it into the box above.	在 GitHub 上创建密钥：在 Repository access 中选择 {0}，并将 Contents 设为 Read and write，然后粘贴到上方输入框。
+Tạo mã admin	Create admin code	生成管理员代码
+Tạo mã admin mới	New admin code	生成新代码
+Tạo mã để người khác thành admin. Mã mới thay mã cũ.	Creates a code that makes someone an admin. A new code replaces the old one.	生成可让他人成为管理员的代码，新代码会取代旧代码。
+Tất cả	All	全部
+Tắt thì app chỉ báo, bạn tự bấm cập nhật.	When off, the app only tells you and you update yourself.	关闭后，应用只提醒，由你手动更新。
+Tối	Dark	深色
+Tổng dung lượng tối đa 200 MB cho mỗi góp ý.	Up to 200 MB in total per feedback.	每条反馈总大小不超过 200 MB。
+Tổng quan	Overview	概览
+Từ GitHub	From GitHub	来自 GitHub
+Từ thư mục tải về	From Downloads	来自下载文件夹
+Từ vựng và chữ	Vocabulary and text	词汇与文字
+Tự cập nhật khi có bản mới	Update automatically	有新版本时自动更新
+Vai trò	Role	身份
+Vài chữ để mọi người biết bản này đổi gì.	A few words on what changed.	简单说明此版本的更改。
+Ví dụ: cảnh hai người nói chuyện nên có thêm góc máy cận mặt.	Example: scenes with two people talking should include a close-up.	例如：两人对话的场景应增加面部特写。
+Windows đang khóa bộ nhớ tạm. Hãy thử lại.	Windows has locked the clipboard. Try again.	剪贴板被 Windows 锁定，请重试。
+Xem	View	查看
+Xem cả {0} file	Show all {0} files	查看全部 {0} 个文件
+Xem cả {0} phiên bản	Show all {0} versions	查看全部 {0} 个版本
+Xem file thay đổi	Show changed files	查看更改的文件
+Xem phần bạn vừa sửa	Show your edits	查看你的修改
+Xem thay đổi	Show changes	查看更改
+Xem, dùng các AI và template, gửi góp ý.	View and use the AIs and templates, and send feedback.	查看并使用 AI 和模板，提交反馈。
+Xác nhận	Confirm	确认
+Xóa	Delete	删除
+Xóa liên kết	Delete link	删除链接
+Yêu cầu	Request	需求
+bản bạn đang sửa	your edited copy	你正在修改的版本
+bỏ {0} từ	{0} words removed	删除 {0} 词
+không có thay đổi	no changes	没有更改
+thêm {0} từ	{0} words added	新增 {0} 词
+từ Downloads	from Downloads	来自下载文件夹
+từ GitHub	from GitHub	来自 GitHub
+từ bản sửa tay	from a manual edit	来自手动修改
+từ file bạn nạp	from the file you loaded	来自你载入的文件
+{0} AI chưa có trên GitHub	{0} AIs are not on GitHub yet	{0} 个 AI 尚未发布到 GitHub
+{0} bản	{0} versions	{0} 个版本
+{0} bản cũ vào Old	{0} older moved to Old	{0} 个旧版移入 Old
+{0} có bản v{1}	{0} has a new version, v{1}	{0} 有新版本 v{1}
+{0} file	{0} files	{0} 个文件
+{0} file bỏ	{0} files removed	移除 {0} 个文件
+{0} file mới	{0} new files	新增 {0} 个文件
+{0} file sửa	{0} files changed	修改 {0} 个文件
+{0} nặng {1} MB. Mỗi file tối đa 40 MB.	{0} is {1} MB. The limit is 40 MB per file.	{0} 大小为 {1} MB，每个文件最大 40 MB。
+{0} ngày trước	{0} days ago	{0} 天前
+{0} quá nặng. Mỗi file tối đa 40 MB.	{0} is too large. The limit is 40 MB per file.	{0} 太大，每个文件最大 40 MB。
+{0} từ	{0} words	{0} 词
+{0} vừa thay đổi trong lúc đăng. Hãy thử lại.	{0} changed while publishing. Try again.	{0} 在发布过程中发生了更改，请重试。
+{0} đã cập nhật	{0} updated	{0} 已更新
+{0} đã lên v{1}	{0} updated to v{1}	{0} 已更新到 v{1}
+{0} đổi thành {1}	{0} becomes {1}	{0} 改为 {1}
+{0}: GitHub đang có v{1}, mới hơn hoặc trùng số với bản trên máy.	{0}: GitHub has v{1}, which is newer than or the same number as yours.	{0}：GitHub 上为 v{1}，比本机版本新或编号相同。
+{0}: bỏ qua v{1} trong Downloads vì đang dùng v{2}	{0}: skipped v{1} in Downloads because v{2} is in use	{0}：已忽略下载文件夹中的 v{1}，正在使用 v{2}
+{0}: có v{1} trên GitHub	{0}: v{1} is on GitHub	{0}：GitHub 上有 v{1}
+{0}: khôi phục file v{1}	{0}: restored v{1}	{0}：已恢复 v{1}
+{0}: không cài được v{1}. {2}	{0}: could not install v{1}. {2}	{0}：无法安装 v{1}。{2}
+{0}: quay lại v{1} (trước đó v{2})	{0}: went back to v{1} (from v{2})	{0}：已回到 v{1}（之前为 v{2}）
+{0}: thêm v{1} {2}	{0}: added v{1} {2}	{0}：已添加 v{1}，{2}
+{0}: v{1} lên v{2} {3}	{0}: v{1} to v{2} {3}	{0}：v{1} 升级到 v{2}，{3}
+{0}: đã đăng v{1} lên GitHub	{0}: published v{1} to GitHub	{0}：已将 v{1} 发布到 GitHub
+{0}: đổi số v{1} thành v{2}	{0}: renumbered v{1} to v{2}	{0}：版本号由 v{1} 改为 v{2}
+Ánh sáng và màu	Light and colour	光线与色彩
+Âm thanh	Sound	声音
+Đang cập nhật template	Updating template	正在更新模板
+Đang giữ v{0}	Has v{0}	当前为 v{0}
+Đang gửi góp ý	Sending feedback	正在提交反馈
+Đang làm	In progress	进行中
+Đang lưu	Saving	正在保存
+Đang so sánh…	Comparing…	正在比较…
+Đang tải template lên	Uploading template	正在上传模板
+Đang đăng AI	Publishing AIs	正在发布 AI
+Đang ở bản mới nhất	You have the latest version	已是最新版本
+Đánh dấu chưa dán	Mark as not pasted	标记为未粘贴
+Đánh dấu đã có v{0}	Mark as having v{0}	标记为已有 v{0}
+Đánh dấu đã thêm	Mark as added	标记为已采纳
+Đã chuyển về chờ duyệt	Moved back to pending	已改回待审核
+Đã chép v{0}	Copied v{0}	已复制 v{0}
+Đã chép v{0}. Dán vào trang vừa mở rồi bấm Đã dán xong	Copied v{0}. Paste it into the page that opened, then click Pasted	已复制 v{0}。粘贴到刚打开的页面，然后点击“已粘贴”
+Đã có v{0}	Has v{0}	已有 v{0}
+Đã duyệt	Approved	已通过
+Đã duyệt và đưa vào Sắp tới	Approved and added to Upcoming	已通过，并加入“即将推出”
+Đã duyệt: góp ý vào mục Sắp tới. Đã thêm: thay đổi đã có trong bản AI mới.	Approved: it goes to Upcoming. Added: the change is in a new AI version.	已通过：进入“即将推出”。已采纳：更改已包含在新版 AI 中。
+Đã dán xong	Pasted	已粘贴
+Đã dùng lại bản cũ	Older version is in use	已改用旧版本
+Đã gửi góp ý. Cảm ơn bạn	Feedback sent. Thank you	反馈已提交，谢谢
+Đã khôi phục bản gốc	Original restored	已恢复原版
+Đã lưu cài đặt	Settings saved	设置已保存
+Đã lưu thành v{0}	Saved as v{0}	已保存为 v{0}
+Đã thiết lập xong	Setup complete	设置完成
+Đã thoát quyền admin	You left admin	已退出管理员
+Đã thêm	Added	已采纳
+Đã xem hết	Mark all read	全部已读
+Đã xóa	Deleted	已删除
+Đã xóa liên kết	Link deleted	链接已删除
+Đã đánh dấu là đã thêm	Marked as added	已标记为已采纳
+Đã đăng template {0}. Mọi người sẽ tự nhận được	Template {0} published. Everyone will receive it	模板 {0} 已发布，所有人都会自动收到
+Đã đăng tất cả lên GitHub	All published to GitHub	已全部发布到 GitHub
+Đã đăng v{0} lên GitHub	Published v{0} to GitHub	已将 v{0} 发布到 GitHub
+Đã đăng {0} AI lên GitHub	Published {0} AIs to GitHub	已将 {0} 个 AI 发布到 GitHub
+Đã ẩn góp ý	Feedback hidden	反馈已隐藏
+Đính kèm	Attachments	附件
+Đóng	Close	关闭
+Đăng lên GitHub	Publish to GitHub	发布到 GitHub
+Đăng tất cả	Publish all	全部发布
+Đăng v{0} lên GitHub	Publish v{0} to GitHub	将 v{0} 发布到 GitHub
+Đường dẫn	Address	网址
+Đường dẫn chưa đúng. Hãy sao chép nguyên địa chỉ trên thanh trình duyệt, bắt đầu bằng https://	The address is not right. Copy it from the browser, starting with https://	网址不正确，请从浏览器地址栏完整复制，以 https:// 开头
+Đường dẫn không hợp lệ.	The path is not valid.	路径无效。
+Đường dẫn tới trang chỉnh sửa skill của bạn. Bấm Mở là app chép sẵn nội dung mới nhất, bạn chỉ cần dán.	Links to your skill edit pages. Open copies the latest prompt, so you only have to paste.	你的技能编辑页面链接。点击“打开”会自动复制最新内容，你只需粘贴。
+Đạo cụ	Prop	道具
+Định dạng kết quả	Output format	输出格式
+Độ dài prompt	Prompt length	提示词长度
+Đổi kho góp ý	Change feedback repository	更换反馈仓库
+Ảnh hoặc video	Image or video	图片或视频
+Ẩn danh	Anonymous	匿名
+Ẩn góp ý này	Hide this feedback	隐藏此反馈

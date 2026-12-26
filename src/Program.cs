@@ -1,0 +1,319 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Net.Sockets;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading;
+using System.Web.Script.Serialization;
+using System.Windows.Forms;
+using Microsoft.Win32;
+
+[assembly: AssemblyTitle("Edulab")]
+[assembly: AssemblyProduct("Edulab")]
+[assembly: AssemblyVersion("0.4.0.0")]
+
+namespace Edulab
+{
+    public interface IShell { string Pick(string title, string start); void Copy(string text); void Open(string url); void Reveal(string path); bool Startup { get; set; } }
+
+    // Máy chủ nhỏ chỉ nghe trên 127.0.0.1; mọi lệnh phải kèm mã ngẫu nhiên của phiên này.
+    public class Server
+    {
+        readonly TcpListener l; readonly string token; readonly Engine e; readonly IShell sh; readonly Action check;
+        readonly JavaScriptSerializer js = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
+        public int Port;
+        public string Url { get { return "http://127.0.0.1:" + Port + "/?k=" + token; } }
+
+        public Server(Engine engine, IShell shell, Action checkNow, int port, string tok)
+        {
+            e = engine; sh = shell; check = checkNow; token = tok;
+            l = new TcpListener(IPAddress.Loopback, port); l.Start(); Port = ((IPEndPoint)l.LocalEndpoint).Port;
+            var t = new Thread(Loop); t.IsBackground = true; t.Start();
+        }
+        void Loop() { while (true) { TcpClient c; try { c = l.AcceptTcpClient(); } catch (Exception) { return; } ThreadPool.QueueUserWorkItem(delegate { try { using (c) Serve(c); } catch (Exception) { } }); } }
+
+        void Serve(TcpClient c)
+        {
+            c.ReceiveTimeout = 15000; c.SendTimeout = 15000; Stream s = c.GetStream();
+            var head = new MemoryStream(); int m = 0, b;
+            while (m < 4) { b = s.ReadByte(); if (b < 0 || head.Length > 32768) return; head.WriteByte((byte)b); m = b == (m % 2 == 0 ? 13 : 10) ? m + 1 : b == 13 ? 1 : 0; }
+            string[] ln = Encoding.ASCII.GetString(head.ToArray()).Split(new[] { "\r\n" }, StringSplitOptions.None); string[] rq = ln[0].Split(' ');
+            var h = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string x in ln.Skip(1)) { int i = x.IndexOf(':'); if (i > 0) h[x.Substring(0, i).Trim()] = x.Substring(i + 1).Trim(); }
+            string v; int len = h.TryGetValue("Content-Length", out v) ? int.Parse(v) : 0;
+            if (rq.Length < 2 || len < 0 || len > 42000000) return;
+            var body = new byte[len]; for (int got = 0; got < len; ) { int n = s.Read(body, got, len - got); if (n <= 0) return; got += n; }
+            string host = h.TryGetValue("Host", out v) ? v : "", key = h.TryGetValue("X-Key", out v) ? v : "";
+            if (host != "127.0.0.1:" + Port) { Send(s, 403, "text/plain", new byte[0]); return; }
+            string[] pq = rq[1].Split(new[] { '?' }, 2);
+            if (pq[0] == "/")
+            {
+                if (pq.Length < 2 || pq[1] != "k=" + token) { Send(s, 403, "text/plain; charset=utf-8", Encoding.UTF8.GetBytes("Hãy mở Edulab từ biểu tượng của app.")); return; }
+                string pg = Encoding.UTF8.GetString(Res("ui.html")).Replace("/*I18N*/{}", js.Serialize(L10n.Table)); Send(s, 200, "text/html; charset=utf-8", Encoding.UTF8.GetBytes(pg)); return;
+            }
+            if (pq[0] == "/icon.png") { Send(s, 200, "image/png", Res("icon.png")); return; }
+            if (key != token || !pq[0].StartsWith("/api/")) { Send(s, 403, "text/plain", new byte[0]); return; }
+            if (pq[0] == "/api/file")
+            {
+                try
+                {
+                    string[] a = pq[1].Split('/'); string nm; byte[] d = e.AttData(a[0], int.Parse(a[1]), out nm); string x = Path.GetExtension(nm).ToLowerInvariant();
+                    Send(s, 200, Types.TryGetValue(x, out v) ? v : "application/octet-stream", d);
+                }
+                catch (Exception x) { Send(s, 404, "text/plain; charset=utf-8", Encoding.UTF8.GetBytes(x.Message)); }
+                return;
+            }
+            object r; int code = 200;
+            try
+            {
+                if (pq[0] == "/api/attach") { r = e.Attach(Uri.UnescapeDataString(pq.Length > 1 ? pq[1] : ""), body); Send(s, 200, "application/json; charset=utf-8", Encoding.UTF8.GetBytes(js.Serialize(r))); return; }
+                var q = len > 0 ? js.Deserialize<Dictionary<string, object>>(Encoding.UTF8.GetString(body)) : new Dictionary<string, object>();
+                r = Api(pq[0].Substring(5), q) ?? new { ok = true };
+            }
+            catch (UserError x) { code = 400; r = new { error = x.Message, args = x.A }; }
+            catch (Exception x) { code = 500; r = new { error = "Có lỗi: {0}", args = new object[] { x.Message } }; }
+            Send(s, code, "application/json; charset=utf-8", Encoding.UTF8.GetBytes(js.Serialize(r)));
+        }
+        static void Send(Stream s, int code, string type, byte[] d)
+        {
+            byte[] h = Encoding.ASCII.GetBytes("HTTP/1.1 " + code + " X\r\nContent-Type: " + type + "\r\nContent-Length: " + d.Length + "\r\nCache-Control: no-store\r\nX-Frame-Options: DENY\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n\r\n");
+            s.Write(h, 0, h.Length); s.Write(d, 0, d.Length); s.Flush();
+        }
+        static byte[] Res(string n) { using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream(n)) using (var m = new MemoryStream()) { s.CopyTo(m); return m.ToArray(); } }
+
+        static readonly Dictionary<string, string> Types = new Dictionary<string, string> { { ".png", "image/png" }, { ".jpg", "image/jpeg" }, { ".jpeg", "image/jpeg" }, { ".webp", "image/webp" }, { ".gif", "image/gif" }, { ".mp4", "video/mp4" }, { ".webm", "video/webm" }, { ".mov", "video/quicktime" }, { ".txt", "text/plain; charset=utf-8" }, { ".md", "text/plain; charset=utf-8" } };
+        static List<string> Ls(Dictionary<string, object> q, string k) { object o; return q.TryGetValue(k, out o) && o is System.Collections.IEnumerable && !(o is string) ? ((System.Collections.IEnumerable)o).Cast<object>().Select(x => x.ToString()).ToList() : new List<string>(); }
+        static string G(Dictionary<string, object> q, string k) { object o; return q.TryGetValue(k, out o) && o != null ? o.ToString() : ""; }
+        static bool B(Dictionary<string, object> q, string k) { object o; return q.TryGetValue(k, out o) && o is bool && (bool)o; }
+
+        static List<Att> Atts(Dictionary<string, object> q)
+        {
+            object o; var r = new List<Att>(); if (!q.TryGetValue("files", out o) || !(o is System.Collections.IEnumerable)) return r;
+            foreach (object x in (System.Collections.IEnumerable)o) { var d = x as Dictionary<string, object>; if (d != null) r.Add(new Att { blob = G(d, "id"), name = G(d, "name") }); } return r;
+        }
+        bool Entered;
+        object Api(string op, Dictionary<string, object> q)
+        {
+            string key = G(q, "key"), id = G(q, "id");
+            switch (op)
+            {
+                case "state":
+                    lock (e.Gate)
+                    {
+                        if (G(q, "rev") == e.Rev.ToString()) return new { rev = e.Rev, same = true };
+                        return new { rev = e.Rev, setup = e.S.setup, root = e.S.root, downloads = e.S.downloads, source = e.S.source, auto = e.S.auto, watch = e.S.watch, startup = sh.Startup,
+                            ais = e.S.ais, log = e.S.log, notes = e.S.notes, pages = e.Pages, tdir = e.S.tdir, pdir = e.S.pdir, template = e.S.template, admin = e.IsAdmin, publisher = e.CanPublish, askRole = e.S.askRole && !Entered, lang = e.S.lang, theme = e.S.theme, nick = e.S.nick, askNext = e.S.askRole, job = e.Job, repo = e.RepoUrl, board = e.B, requests = e.Requests, inbox = e.InboxReady, inboxName = e.CanPublish ? e.InboxName : "", adminCode = e.HasAdminCode, remote = e.RemoteState, remoteArgs = e.RemoteArgs, remoteBad = e.RemoteBad, checking = e.Checking, lastCheck = e.LastCheck, app = "0.4", defaults = new { root = Program.DefaultRoot(), downloads = Program.Downloads(), source = Program.LinkFile() } };
+                    }
+                case "scan": return new { ais = e.Preview(G(q, "root").Trim().Trim('"')), exists = Directory.Exists(G(q, "root").Trim().Trim('"')) };
+                case "pick": return new { path = sh.Pick(G(q, "title"), G(q, "start")) };
+                case "settings": e.Setup(G(q, "root"), G(q, "downloads"), G(q, "source"), G(q, "tdir"), B(q, "auto"), B(q, "watch")); sh.Startup = B(q, "startup"); check(); return null;
+                case "check": check(); return null;
+                case "import": return e.Import(key, G(q, "name"), G(q, "text"), B(q, "dry"), G(q, "size"));
+                case "save-edit": e.SaveEdit(key, G(q, "size")); return null;
+                case "install": e.InstallPending(key); return null;
+                case "enter": lock (e.Gate) { Entered = true; e.S.askRole = !B(q, "hide"); e.Save(); } return null;
+                case "prefs": lock (e.Gate) { if (G(q, "lang") != "") e.S.lang = G(q, "lang"); if (G(q, "theme") != "") e.S.theme = G(q, "theme"); if (q.ContainsKey("askRole")) e.S.askRole = B(q, "askRole"); e.Save(); } return null;
+                case "admin": e.BecomeAdmin(G(q, "code")); check(); return null;
+                case "admin-leave": e.LeaveAdmin(); return null;
+                case "admin-code": return new { code = e.NewAdminCode() };
+                case "inbox": e.SetInbox(G(q, "repo"), G(q, "token")); return null;
+                case "plan-save": e.PlanSave(id, G(q, "title"), G(q, "text"), G(q, "state"), Ls(q, "ais")); return null;
+                case "plan-delete": e.PlanDelete(id); return null;
+                case "detach": e.Detach(id); return null;
+                case "request": e.SendRequest(G(q, "kind"), G(q, "text"), G(q, "by"), Ls(q, "ais"), Ls(q, "tags"), Atts(q)); return null;
+                case "request-status": e.RequestStatus(id, G(q, "status")); return null;
+                case "read": e.ReadNotes(id); return null;
+                case "request-save": sh.Reveal(e.AttSave(id)); return null;
+                case "publish-ai": return new { n = e.PublishAI(key) };
+                case "template-scan": return e.TemplateScan(G(q, "dir"));
+                case "template-publish": e.TemplatePublish(G(q, "dir"), G(q, "note")); return null;
+                case "page": return e.PageGet(id);
+                case "page-new": return new { id = e.PageNew(G(q, "title"), G(q, "text"), G(q, "type"), G(q, "file"), G(q, "ai")) };
+                case "page-save": return new { updated = e.PageSave(id, q) };
+                case "page-version": return e.PageVersion(id, B(q, "dry"), G(q, "size"), G(q, "note"));
+                case "page-changes": return e.PageChanges(id, G(q, "ver"));
+                case "page-restore": e.PageRestore(id, G(q, "ver")); return null;
+                case "page-trash": e.PageTrash(id, B(q, "on")); return null;
+                case "page-delete": e.PageDelete(id); return null;
+                case "page-copy": return new { id = e.PageCopy(id, G(q, "suffix")) };
+                case "page-export": sh.Reveal(e.PageExport(id, G(q, "ext"))); return null;
+                case "page-link": e.PageLink(id, G(q, "url")); return null;
+                case "page-clip": { string t = e.PageText(id); if (t.Length == 0) throw new UserError("Trang này chưa có nội dung."); sh.Copy(t); return null; }
+                case "page-open": { string t = e.PageText(id); if (t.Length > 0) sh.Copy(t); sh.Open(e.Pages.First(x => x.id == id).url); return null; }
+                case "project-create": e.ProjectCreate(G(q, "name"), G(q, "dest")); sh.Reveal(Path.Combine(G(q, "dest").Trim().Trim('"'), G(q, "name").Trim())); return null;
+                case "template-open": sh.Reveal(e.TemplatePath(G(q, "path"))); return null;
+                case "open-repo": sh.Open(e.RepoUrl); return null;
+                case "open-token": sh.Open(G(q, "to") == "repo" ? "https://github.com/new?name=" + Uri.EscapeDataString(e.RepoUrl.Split('/').Last() + "-gop-y") + "&visibility=private" : e.TokenUrl); return null;
+                case "rollback": e.Rollback(key, G(q, "ver")); return null;
+                case "restore": e.Restore(key); return null;
+                case "changes": return e.Changes(key, G(q, "ver"));
+                case "copy": sh.Copy(e.Current(key)); return null;
+                case "folder": sh.Reveal(e.CurrentPath(key)); return null;
+                case "link-save": e.LinkSave(key, id, G(q, "name"), G(q, "url")); return null;
+                case "link-delete": e.LinkDelete(key, id); return null;
+                case "link-done": e.LinkDone(key, id, B(q, "done")); return null;
+                case "link-open": { string t = e.Current(key); if (t.Length > 0) sh.Copy(t); sh.Open(e.LinkOpen(key, id)); return null; }
+            }
+            throw new UserError("Lệnh không tồn tại.");
+        }
+    }
+
+    // Bảng dịch: mỗi dòng trong i18n.txt là "tiếng Việt<TAB>English<TAB>中文".
+    public static class L10n
+    {
+        public static readonly Dictionary<string, string[]> Table = Load();
+        static Dictionary<string, string[]> Load()
+        {
+            var d = new Dictionary<string, string[]>();
+            using (var r = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("i18n.txt"), Encoding.UTF8)) { string l; while ((l = r.ReadLine()) != null) { string[] p = l.Split('\t'); if (p.Length == 3) d[p[0]] = new[] { p[1], p[2] }; } }
+            return d;
+        }
+        static string One(string lang, string s) { string[] x; return lang != "vi" && s != null && Table.TryGetValue(s, out x) ? x[lang == "zh" ? 1 : 0] : s ?? ""; }
+        public static string T(string lang, Msg m) { return System.Text.RegularExpressions.Regex.Replace(One(lang, m.t), @"\{(\d)\}", delegate(System.Text.RegularExpressions.Match g) { int i = int.Parse(g.Groups[1].Value); return m.a != null && i < m.a.Length && m.a[i] != null ? One(lang, m.a[i].ToString()) : ""; }); }
+    }
+
+    class Desktop : IShell
+    {
+        readonly Form ui; const string Run = @"Software\Microsoft\Windows\CurrentVersion\Run";
+        public Desktop(Form f) { ui = f; }
+        public string Pick(string title, string start)
+        {
+            return (string)ui.Invoke((Func<string>)delegate
+            {
+                using (var top = new Form { TopMost = true, ShowInTaskbar = false, Opacity = 0, FormBorderStyle = FormBorderStyle.None, StartPosition = FormStartPosition.CenterScreen, Size = new Size(1, 1) })
+                using (var d = new FolderBrowserDialog { Description = title, SelectedPath = Directory.Exists(start) ? start : "" })
+                { top.Show(); top.Activate(); return d.ShowDialog(top) == DialogResult.OK ? d.SelectedPath : ""; }
+            });
+        }
+        public void Copy(string t) { ui.Invoke((Action)delegate { try { Clipboard.SetDataObject(t, true, 8, 120); } catch (ExternalException) { throw new UserError("Windows đang khóa bộ nhớ tạm. Hãy thử lại."); } }); }
+        public void Open(string url) { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
+        public void Reveal(string p) { if (File.Exists(p)) Process.Start("explorer.exe", "/select,\"" + p + "\""); else { Directory.CreateDirectory(p); Process.Start("explorer.exe", "\"" + p + "\""); } }
+        public bool Startup
+        {
+            get { using (var k = Registry.CurrentUser.OpenSubKey(Run)) return k != null && k.GetValue("Edulab") != null; }
+            set { using (var k = Registry.CurrentUser.CreateSubKey(Run)) { if (value) k.SetValue("Edulab", "\"" + Application.ExecutablePath + "\" --tray"); else k.DeleteValue("Edulab", false); } }
+        }
+    }
+
+    // Dùng cho kiểm thử tự động: ghi lại hành động thay vì mở cửa sổ thật.
+    class Recorder : IShell
+    {
+        readonly string f; public Recorder(string file) { f = file; }
+        void W(string s) { lock (this) File.AppendAllText(f, s + "\n"); }
+        public string Pick(string t, string s) { W("pick"); return s; }
+        public void Copy(string t) { W("copy " + Txt.Sha(t)); }
+        public void Open(string u) { W("open " + u); }
+        public void Reveal(string p) { W("reveal " + p); }
+        public bool Startup { get; set; }
+    }
+
+    static class Program
+    {
+        [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+        [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int n);
+        [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+        [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc p, IntPtr l);
+        [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+        delegate bool EnumProc(IntPtr h, IntPtr l);
+        static Server srv; static Engine eng; static string data; static readonly AutoResetEvent kick = new AutoResetEvent(false);
+
+        public static string Downloads()
+        {
+            try { using (var k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders")) { object v = k == null ? null : k.GetValue("{374DE290-123F-4565-9164-39C4925E467B}"); if (v != null) return Environment.ExpandEnvironmentVariables(v.ToString()); } } catch (Exception) { }
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+        }
+        public static string DefaultRoot() { return Path.Combine(Downloads(), "AI TRAINED", "AI Trained"); }
+        // File edulab.link đặt cạnh app giúp người nhận không phải dán link khi thiết lập.
+        public static string LinkFile() { try { string f = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "edulab.link"); return File.Exists(f) ? File.ReadAllText(f).Trim() : ""; } catch (Exception) { return ""; } }
+        static string Seed() { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "edulab.board.json"); }
+        static string Arg(string[] a, string n) { int i = Array.IndexOf(a, n); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
+
+        [STAThread]
+        static int Main(string[] args)
+        {
+            ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;
+            data = Arg(args, "--data") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Edulab");
+            if (args.Contains("--headless"))
+            {
+                Directory.CreateDirectory(data); eng = new Engine(data); if (Arg(args, "--raw") != null) { eng.RawBase = Arg(args, "--raw"); eng.ApiBase = eng.RawBase + "/api"; }
+                eng.Notify = delegate(Msg t, Msg b) { File.AppendAllText(Path.Combine(data, "shell.log"), "notify " + L10n.T(eng.S.lang, t) + " | " + L10n.T(eng.S.lang, b) + "\n"); }; eng.LoadBoard(Seed()); eng.LoadPages();
+                srv = new Server(eng, new Recorder(Path.Combine(data, "shell.log")), delegate { kick.Set(); }, int.Parse(Arg(args, "--port") ?? "0"), Arg(args, "--token") ?? Token());
+                Console.WriteLine(srv.Url); Worker(); return 0;
+            }
+            bool first; using (var mx = new Mutex(true, "Edulab.One", out first))
+            using (var show = new EventWaitHandle(false, EventResetMode.AutoReset, "Edulab.Show"))
+            {
+                if (!first) { show.Set(); return 0; }
+                Application.EnableVisualStyles();
+                try { Desk(args.Contains("--tray"), show); }
+                catch (Exception e) { MessageBox.Show("Edulab không khởi động được.\n\n" + e.Message, "Edulab", MessageBoxButtons.OK, MessageBoxIcon.Error); return 1; }
+                GC.KeepAlive(mx);
+            }
+            return 0;
+        }
+
+        static void Desk(bool hidden, EventWaitHandle show)
+        {
+            var ui = new Form { ShowInTaskbar = false }; IntPtr force = ui.Handle;
+            eng = new Engine(data); eng.LoadBoard(Seed()); eng.LoadPages();
+            srv = new Server(eng, new Desktop(ui), delegate { kick.Set(); }, 0, Token());
+            Icon ic; try { ic = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception) { ic = SystemIcons.Application; }
+            var tray = new NotifyIcon { Icon = ic, Text = "Edulab", Visible = true };
+            var menu = new ContextMenuStrip();
+            menu.Items.Add("Mở Edulab", null, delegate { OpenWindow(); });
+            menu.Items.Add("Kiểm tra ngay", null, delegate { kick.Set(); });
+            menu.Items.Add("Thoát", null, delegate { tray.Visible = false; Application.Exit(); });
+            tray.ContextMenuStrip = menu;
+            tray.MouseClick += delegate(object s, MouseEventArgs e) { if (e.Button == MouseButtons.Left) OpenWindow(); };
+            tray.BalloonTipClicked += delegate { OpenWindow(); };
+            eng.Notify = delegate(Msg t, Msg b) { string x = L10n.T(eng.S.lang, t), y = L10n.T(eng.S.lang, b); ui.BeginInvoke((Action)delegate { tray.ShowBalloonTip(8000, x, y.Trim().Length == 0 ? " " : y, ToolTipIcon.Info); }); };
+            menu.Opening += delegate { menu.Items[0].Text = L10n.T(eng.S.lang, Engine.M("Mở Edulab")); menu.Items[1].Text = L10n.T(eng.S.lang, Engine.M("Kiểm tra cập nhật")); menu.Items[2].Text = L10n.T(eng.S.lang, Engine.M("Thoát")); };
+            var w = new Thread(Worker); w.IsBackground = true; w.Start();
+            var a = new Thread((ThreadStart)delegate { while (show.WaitOne()) ui.BeginInvoke((Action)OpenWindow); }); a.IsBackground = true; a.Start();
+            if (!hidden || !eng.S.setup) OpenWindow();
+            Application.Run(); tray.Dispose();
+        }
+
+        static void Worker()
+        {
+            DateTime next = DateTime.MinValue;
+            while (true)
+            {
+                try { eng.CheckLocal(); if (DateTime.UtcNow >= next) { eng.CheckRemote(); next = DateTime.UtcNow.AddMinutes(3); } }
+                catch (Exception e) { lock (eng.Gate) { eng.Log(true, "Lỗi khi kiểm tra: {0}", e.Message); eng.Rev++; } }
+                if (kick.WaitOne(4000)) next = DateTime.MinValue;
+            }
+        }
+        static string Token() { var b = new byte[24]; using (var r = RandomNumberGenerator.Create()) r.GetBytes(b); return string.Concat(b.Select(x => x.ToString("x2")).ToArray()); }
+
+        static void OpenWindow()
+        {
+            IntPtr hit = IntPtr.Zero;
+            EnumWindows(delegate(IntPtr h, IntPtr l)
+            {
+                var t = new StringBuilder(200); var c = new StringBuilder(80); GetWindowText(h, t, 200); GetClassName(h, c, 80);
+                if (IsWindowVisible(h) && t.ToString() == "Edulab" && c.ToString().StartsWith("Chrome_WidgetWin")) { hit = h; return false; }
+                return true;
+            }, IntPtr.Zero);
+            if (hit != IntPtr.Zero) { if (IsIconic(hit)) ShowWindow(hit, 9); SetForegroundWindow(hit); return; }
+            string br = Browser("msedge.exe") ?? Browser("chrome.exe");
+            if (br == null) { Process.Start(new ProcessStartInfo(srv.Url) { UseShellExecute = true }); return; }
+            Process.Start(new ProcessStartInfo(br, "--app=\"" + srv.Url + "\" --user-data-dir=\"" + Path.Combine(data, "window") + "\" --window-size=1120,800 --no-first-run --no-default-browser-check") { UseShellExecute = false });
+        }
+        static string Browser(string exe)
+        {
+            foreach (RegistryKey root in new[] { Registry.CurrentUser, Registry.LocalMachine })
+                using (var k = root.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\" + exe)) { string p = k == null ? null : k.GetValue("") as string; if (p != null && File.Exists(p.Trim('"'))) return p.Trim('"'); }
+            return null;
+        }
+    }
+}

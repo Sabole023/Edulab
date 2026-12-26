@@ -1,0 +1,227 @@
+// Vai trò, giới thiệu AI, mục Sắp tới và Góp ý.
+// Kho chính (công khai, mã hóa): admin ghi. Kho góp ý (riêng tư): mọi người dùng ghi bằng một khóa chỉ có tác dụng ở kho đó.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace Edulab
+{
+    public class Plan { public string id, title, text, state, date, req; public List<string> ais = new List<string>(); }
+    public class ReqStatus { public string s, date; }
+    public class Board { public int rev; public List<Plan> upcoming = new List<Plan>(); public Dictionary<string, ReqStatus> status = new Dictionary<string, ReqStatus>(); public Dictionary<string, object> guides = new Dictionary<string, object>(); }
+    public class Att { public string name, sha, blob; public long size; }
+    public class Request { public string id, kind, text, by, date; public List<string> tags = new List<string>(), ais = new List<string>(); public List<Att> files = new List<Att>(); public bool mine; }
+    public class InboxConf { public string owner, repo, token; }
+    public class Config { public InboxConf inbox; public string admin, adminId; }
+
+    public partial class Engine
+    {
+        public Board B = new Board();
+        public List<Request> Requests = new List<Request>();
+        Config conf; string tag3, tag4; string inboxTree;
+        const long MaxReq = 200L * 1024 * 1024;
+
+        // Người giữ khóa ghi GitHub là admin. Khi chưa nối GitHub thì đây chỉ là app trên máy bạn nên không giới hạn.
+        public bool IsAdmin { get { return CanPublish || string.IsNullOrEmpty(S.source); } }
+        void NeedAdmin() { if (!IsAdmin) throw new UserError("Chỉ admin mới làm được việc này."); }
+        public bool InboxReady { get { return conf != null && conf.inbox != null; } }
+        public string InboxName { get { return InboxReady ? conf.inbox.owner + "/" + conf.inbox.repo : ""; } }
+        public bool HasAdminCode { get { return conf != null && conf.admin != null; } }
+
+        string BoardFile { get { return Path.Combine(dir, "board.json"); } }
+        string ReqFile { get { return Path.Combine(dir, "requests.json"); } }
+        string ConfFile { get { return Path.Combine(dir, "config.bin"); } }
+        public string CacheDir { get { return Path.Combine(dir, "cache"); } }
+        public string TmpDir { get { return Path.Combine(dir, "upload"); } }
+
+        public void LoadBoard(string seed)
+        {
+            foreach (string f in new[] { BoardFile, seed }) { if (string.IsNullOrEmpty(f) || !File.Exists(f)) continue; try { B = Fix(js.Deserialize<Board>(Txt.Read(f))); break; } catch (Exception) { } }
+            try { if (File.Exists(ReqFile)) Requests = js.Deserialize<List<Request>>(Txt.Read(ReqFile)) ?? Requests; } catch (Exception) { }
+            Vault v = Vault.Parse(S.source); try { if (v != null && File.Exists(ConfFile)) conf = js.Deserialize<Config>(v.Open("config", File.ReadAllBytes(ConfFile))); } catch (Exception) { }
+            try { if (Directory.Exists(TmpDir)) Directory.Delete(TmpDir, true); } catch (IOException) { }
+        }
+        static Board Fix(Board b) { b = b ?? new Board(); b.upcoming = b.upcoming ?? new List<Plan>(); b.status = b.status ?? new Dictionary<string, ReqStatus>(); b.guides = b.guides ?? new Dictionary<string, object>(); return b; }
+        void SaveBoard() { Txt.Write(BoardFile, js.Serialize(B)); Txt.Write(ReqFile, js.Serialize(Requests)); Rev++; }
+        void SourceChanged() { conf = null; tag3 = tag4 = inboxTree = null; Requests.Clear(); B.rev = 0; if (File.Exists(ConfFile)) File.Delete(ConfFile); if (File.Exists(TokenFile)) File.Delete(TokenFile); }
+
+        // ---------- Quyền admin ----------
+        static readonly char[] Abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789".ToCharArray();
+        static byte[] CodeKey(string code) { using (var h = new HMACSHA256(Encoding.UTF8.GetBytes("edulab-admin"))) return h.ComputeHash(Encoding.ASCII.GetBytes(code)); }
+        static Vault CodeVault(string code) { return Vault.Parse("https://github.com/a/b#" + Convert.ToBase64String(CodeKey(code)).Replace('+', '-').Replace('/', '_').TrimEnd('=')); }
+
+        public void BecomeAdmin(string key)
+        {
+            key = (key ?? "").Trim(); Vault v = Need(); if (key.Length == 0) throw new UserError("Hãy nhập mã admin.");
+            if (!Regex.IsMatch(key, "^(github_pat_|ghp_)") )
+            {
+                string c = Regex.Replace(key.ToUpperInvariant(), "[^A-Z0-9]", ""); if (c.StartsWith("EDU") && c.Length == 23) c = c.Substring(3);
+                if (conf == null || conf.admin == null) FetchConfig(v, RawBase + "/" + v.Owner + "/" + v.Repo + "/HEAD/data/");
+                if (conf == null || conf.admin == null) throw new UserError("Kho này chưa có mã admin nào.");
+                try { key = CodeVault(c).Open("admin", Convert.FromBase64String(conf.admin)); } catch (Exception) { throw new UserError("Mã admin không đúng."); }
+            }
+            CheckPush("/repos/" + v.Owner + "/" + v.Repo, key);
+            File.WriteAllBytes(TokenFile, ProtectedData.Protect(Encoding.UTF8.GetBytes(key), Salt, DataProtectionScope.CurrentUser)); lock (Gate) { S.auto = true; Rev++; }
+        }
+        void CheckPush(string R, string token)
+        {
+            var r = J("GET", R, null, token); object p;
+            if (!r.TryGetValue("permissions", out p) || !(p is Dictionary<string, object>) || !true.Equals(((Dictionary<string, object>)p)["push"])) throw new UserError("Khóa đăng chưa có quyền ghi vào kho này. Khi tạo khóa, chọn đúng kho và cho Contents quyền Read and write.");
+        }
+        public void LeaveAdmin() { if (File.Exists(TokenFile)) File.Delete(TokenFile); lock (Gate) Rev++; }
+
+        void SaveConfig(Action<Config> change)
+        {
+            Vault v = Need(); Config n = null;
+            Publish("Đang lưu", delegate(Func<string, byte[]> read)
+            {
+                byte[] d = read("data/config.bin"); n = d == null ? new Config() : js.Deserialize<Config>(v.Open("config", d)); change(n);
+                byte[] x = v.Seal("config", Encoding.UTF8.GetBytes(js.Serialize(n))); return new Dictionary<string, Func<byte[]>> { { "data/config.bin", delegate { return x; } } };
+            });
+            lock (Gate) { conf = n; File.WriteAllBytes(ConfFile, v.Seal("config", Encoding.UTF8.GetBytes(js.Serialize(n)))); inboxTree = null; Rev++; }
+        }
+        public string NewAdminCode()
+        {
+            var b = new byte[20]; using (var g = RandomNumberGenerator.Create()) g.GetBytes(b); string c = new string(b.Select(x => Abc[x % 32]).ToArray());
+            byte[] box = CodeVault(c).Seal("admin", Encoding.UTF8.GetBytes(Token())); SaveConfig(delegate(Config x) { x.admin = Convert.ToBase64String(box); });
+            return "EDU-" + string.Join("-", Enumerable.Range(0, 4).Select(i => c.Substring(i * 5, 5)).ToArray());
+        }
+        public void SetInbox(string repo, string token)
+        {
+            NeedAdmin(); Vault v = Need(); token = (token ?? "").Trim(); Match m = Regex.Match((repo ?? "").Trim(), @"^(?:https://github\.com/)?([A-Za-z0-9-]+)/([A-Za-z0-9._-]+?)(?:\.git)?/?$");
+            if (!m.Success) throw new UserError("Tên kho góp ý cần có dạng tên/kho.");
+            if (m.Groups[1].Value.Equals(v.Owner, StringComparison.OrdinalIgnoreCase) && m.Groups[2].Value.Equals(v.Repo, StringComparison.OrdinalIgnoreCase)) throw new UserError("Kho góp ý phải khác kho chính, vì mọi người dùng đều ghi được vào đó.");
+            CheckPush("/repos/" + m.Groups[1].Value + "/" + m.Groups[2].Value, token);
+            // Khóa này được phát cho mọi người dùng, nên tuyệt đối không được mở được kho chính.
+            bool wide = false; try { CheckPush("/repos/" + v.Owner + "/" + v.Repo, token); wide = true; } catch (UserError) { }
+            if (wide) throw new UserError("Khóa này ghi được cả vào kho chính. Hãy tạo khóa khác chỉ chọn kho góp ý.");
+            SaveConfig(delegate(Config x) { x.inbox = new InboxConf { owner = m.Groups[1].Value, repo = m.Groups[2].Value, token = token }; });
+            CheckInbox();
+        }
+
+        void FetchConfig(Vault v, string b)
+        {
+            bool same; if (conf == null) tag4 = null; byte[] d = Get(b + "config.bin", ref tag4, out same); if (same || d == null) return;
+            Config c = js.Deserialize<Config>(v.Open("config", d)); lock (Gate) { conf = c; File.WriteAllBytes(ConfFile, d); Rev++; }
+        }
+        void CheckBoard(Vault v, string b)
+        {
+            FetchConfig(v, b); bool same; byte[] d = Get(b + "board.bin", ref tag3, out same); if (same || d == null) return;
+            Board n = Fix(js.Deserialize<Board>(v.Open("board", d))); lock (Gate) if (n.rev > B.rev) { News(B, n); B = n; Save(); SaveBoard(); }
+        }
+
+        void News(Board o, Board n)
+        {
+            if (o.rev == 0 || CanPublish) return;
+            foreach (Request q in Requests.Where(x => x.mine))
+            {
+                ReqStatus a, b; o.status.TryGetValue(q.id, out a); n.status.TryGetValue(q.id, out b); if (b == null || (a != null && a.s == b.s) || b.s == "hidden") continue;
+                Tell("request", q.id, M(b.s == "added" ? "Góp ý của bạn đã được thêm" : "Góp ý của bạn đã được duyệt"), M("{0}", q.text.Split('\n')[0]));
+            }
+            var had = new HashSet<string>(o.upcoming.Select(x => x.id)); foreach (Plan p in n.upcoming.Where(x => !had.Contains(x.id)).Take(5)) Tell("plan", p.id, M("Sắp có thay đổi mới"), M("{0}", p.title));
+        }
+
+        // ---------- Sắp tới và trạng thái góp ý (admin) ----------
+        void EditBoard(Action<Board> change)
+        {
+            NeedAdmin(); if (string.IsNullOrEmpty(S.source)) { lock (Gate) { change(B); SaveBoard(); } return; }
+            Vault v = Need(); Board n = null;
+            Publish("Đang lưu", delegate(Func<string, byte[]> read)
+            {
+                byte[] d = read("data/board.bin"); lock (Gate) n = Fix(js.Deserialize<Board>(d == null ? js.Serialize(B) : v.Open("board", d))); change(n); n.rev++;
+                byte[] x = v.Seal("board", Encoding.UTF8.GetBytes(js.Serialize(n))); return new Dictionary<string, Func<byte[]>> { { "data/board.bin", delegate { return x; } } };
+            });
+            lock (Gate) { B = n; SaveBoard(); }
+        }
+        public void PlanSave(string id, string title, string text, string state, List<string> ais)
+        {
+            title = (title ?? "").Trim(); if (title.Length == 0) throw new UserError("Hãy nhập tiêu đề."); if (state != "doing") state = "plan"; if (string.IsNullOrEmpty(id)) id = null; string fresh = Txt.NewId();
+            EditBoard(delegate(Board b) { Plan p = b.upcoming.FirstOrDefault(x => x.id == id); if (p == null) { p = new Plan { id = fresh }; b.upcoming.Add(p); } p.title = title; p.text = (text ?? "").Trim(); p.state = state; p.ais = ais; p.date = Now(); });
+        }
+        public void PlanDelete(string id) { EditBoard(delegate(Board b) { b.upcoming.RemoveAll(x => x.id == id); }); }
+        // Duyệt thì góp ý tự vào Sắp tới; đã thêm thì rời Sắp tới.
+        public void RequestStatus(string id, string st)
+        {
+            Request r = Requests.FirstOrDefault(x => x.id == id); if (r == null) throw new UserError("Không tìm thấy góp ý này."); if (st != "approved" && st != "added" && st != "hidden") st = "";
+            string first = r.text.Split('\n')[0].Trim(), fresh = Txt.NewId(); if (first.Length > 90) first = first.Substring(0, 88).Trim() + "…"; string rest = r.text.Trim(); if (rest == first) rest = "";
+            EditBoard(delegate(Board b)
+            {
+                if (st == "") b.status.Remove(id); else b.status[id] = new ReqStatus { s = st, date = Now() };
+                if (st != "approved") b.upcoming.RemoveAll(x => x.req == id);
+                else if (b.upcoming.All(x => x.req != id)) b.upcoming.Add(new Plan { id = fresh, req = id, title = first, text = rest, state = "plan", ais = r.ais, date = Now() });
+            });
+        }
+
+        // ---------- Góp ý ----------
+        InboxConf Box() { if (!InboxReady) throw new UserError("Admin chưa mở mục góp ý."); return conf.inbox; }
+        static string BoxPath(InboxConf c) { return "/repos/" + c.owner + "/" + c.repo; }
+        public object Attach(string name, byte[] data)
+        {
+            name = (name ?? "").Replace('\\', '/').Normalize(NormalizationForm.FormC).Trim('/'); if (name.Length > 200) name = name.Substring(name.Length - 200).TrimStart('/');
+            name = Regex.Replace(name, "[\\\\:*?\"<>|\\x00-\\x1f]+", "_"); if (!SafePath(name)) throw new UserError("Tên file không dùng được: {0}", name);
+            if (data.LongLength > MaxFile) throw new UserError("{0} nặng {1} MB. Mỗi file tối đa 40 MB.", name, data.LongLength / 1048576);
+            Directory.CreateDirectory(TmpDir); string id = Txt.NewId(); File.WriteAllBytes(Path.Combine(TmpDir, id), data); return new { id = id, name = name, size = data.LongLength };
+        }
+        public void Detach(string id) { if (Regex.IsMatch(id ?? "", "^[0-9a-f]{24}$") && File.Exists(Path.Combine(TmpDir, id))) File.Delete(Path.Combine(TmpDir, id)); }
+
+        public void SendRequest(string kind, string text, string by, List<string> ais, List<string> tags, List<Att> files)
+        {
+            Vault v = Need(); InboxConf c = Box(); text = (text ?? "").Trim(); by = (by ?? "").Trim();
+            if (ais.Count == 0) throw new UserError("Hãy chọn ít nhất một AI."); if (text.Length == 0) throw new UserError("Hãy viết nội dung góp ý."); if (text.Length > 20000) throw new UserError("Nội dung quá dài. Hãy gửi phần dài dưới dạng file.");
+            if (kind != "add" && kind != "remove") kind = "change"; if (by.Length > 60) by = by.Substring(0, 60);
+            if (files.Count > 300) throw new UserError("Mỗi góp ý tối đa 300 file.");
+            var q = new Request { id = DateTime.UtcNow.ToString("yyyyMMddHHmmss") + Txt.NewId().Substring(0, 10), kind = kind, text = text, by = by, date = Now(), ais = ais, tags = tags.Where(x => Regex.IsMatch(x, "^[a-z]{2,16}$")).Take(4).ToList() }; long total = 0;
+            var o = new Dictionary<string, Func<byte[]>>();
+            foreach (Att f in files)
+            {
+                if (!Regex.IsMatch(f.blob ?? "", "^[0-9a-f]{24}$") || !SafePath(f.name)) throw new UserError("Tên file không dùng được: {0}", f.name); string p = Path.Combine(TmpDir, f.blob), id = f.blob; if (!File.Exists(p)) throw new UserError("File {0} chưa tải xong. Hãy chọn lại.", f.name);
+                byte[] b = File.ReadAllBytes(p); total += b.LongLength; if (total > MaxReq) throw new UserError("Tổng dung lượng tối đa 200 MB cho mỗi góp ý.");
+                q.files.Add(new Att { name = f.name, blob = id, size = b.LongLength, sha = Txt.Sha(b) }); o["files/" + id + ".bin"] = delegate { return v.Seal(id, File.ReadAllBytes(p)); };
+            }
+            byte[] item = v.Seal(q.id, Encoding.UTF8.GetBytes(js.Serialize(q))); o["items/" + q.id + ".bin"] = delegate { return item; };
+            Publish("Đang gửi góp ý", BoxPath(c), c.token, delegate { return o; });
+            Directory.CreateDirectory(CacheDir); foreach (Att f in q.files) { string to = Path.Combine(CacheDir, f.blob); if (!File.Exists(to)) File.Move(Path.Combine(TmpDir, f.blob), to); }
+            lock (Gate) { S.nick = by; q.mine = true; Requests.Insert(0, q); Save(); SaveBoard(); }
+        }
+
+        public void CheckInbox()
+        {
+            Vault v = Vault.Parse(S.source); if (v == null || !InboxReady) return; InboxConf c = conf.inbox; Dictionary<string, object> t;
+            try { t = J("GET", BoxPath(c) + "/git/trees/HEAD?recursive=1", null, c.token); } catch (InvalidOperationException) { return; }
+            string sha = (string)t["sha"]; if (sha == inboxTree) return; var ids = new List<string>();
+            foreach (object o in (System.Collections.IEnumerable)t["tree"]) { Match m = Regex.Match((string)((Dictionary<string, object>)o)["path"], "^items/([0-9a-z]{24})\\.bin$"); if (m.Success) ids.Add(m.Groups[1].Value); }
+            List<Request> now; lock (Gate) now = Requests.Where(r => ids.Contains(r.id)).ToList(); int before = now.Count;
+            foreach (string id in ids.Where(i => now.All(r => r.id != i)).OrderByDescending(x => x).Take(400))
+            {
+                byte[] d = Call("GET", BoxPath(c) + "/contents/items/" + id + ".bin", null, c.token, true); if (d == null) continue;
+                try { Request r = js.Deserialize<Request>(v.Open(id, d)); if (r.id != id || r.files.Any(f => !SafePath(f.name) || !Regex.IsMatch(f.blob ?? "", "^[0-9a-f]{24}$"))) continue; r.mine = false; now.Add(r); } catch (Exception) { }
+            }
+            lock (Gate)
+            {
+                var had = new HashSet<string>(Requests.Select(x => x.id)); bool first = inboxTree == null && Requests.Count == 0; int fresh = now.Count - before; inboxTree = sha; Requests = now.OrderByDescending(r => r.id).ToList(); SaveBoard();
+                if (fresh > 0 && !first && CanPublish) { foreach (Request q in Requests.Where(x => !had.Contains(x.id)).Take(5).Reverse()) Tell("request", q.id, M("Góp ý mới"), M("{0}", q.text.Split('\n')[0])); Save(); }
+            }
+        }
+
+        public byte[] AttData(string req, int i, out string name)
+        {
+            Request r; lock (Gate) r = Requests.FirstOrDefault(x => x.id == req); if (r == null || i < 0 || i >= r.files.Count) throw new UserError("Không tìm thấy file này.");
+            Att f = r.files[i]; name = f.name; string p = Path.Combine(CacheDir, f.blob); if (File.Exists(p)) { byte[] h = File.ReadAllBytes(p); if (Txt.Sha(h) == f.sha) return h; }
+            Vault v = Need(); InboxConf c = Box(); byte[] d = Call("GET", BoxPath(c) + "/contents/files/" + f.blob + ".bin", null, c.token, true); if (d == null) throw new UserError("Không tìm thấy file này.");
+            d = v.OpenBytes(f.blob, d); if (Txt.Sha(d) != f.sha) throw new UserError("File tải về không khớp mã kiểm tra, app sẽ tải lại."); Directory.CreateDirectory(CacheDir); File.WriteAllBytes(p, d); return d;
+        }
+        // Lưu các file đính kèm ra thư mục tải về để xem. App không tự mở file do người khác gửi.
+        public string AttSave(string req)
+        {
+            Request r; lock (Gate) r = Requests.FirstOrDefault(x => x.id == req); if (r == null || r.files.Count == 0) throw new UserError("Không tìm thấy file này.");
+            string root = Path.Combine(string.IsNullOrEmpty(S.downloads) ? dir : S.downloads, "Edulab"), d = Path.Combine(root, r.id);
+            for (int i = 0; i < r.files.Count; i++) { string n; byte[] b = AttData(req, i, out n); string p = Local(d, n); Directory.CreateDirectory(Path.GetDirectoryName(p)); File.WriteAllBytes(p, b); }
+            return r.files.Count == 1 ? Local(d, r.files[0].name) : d;
+        }
+    }
+}

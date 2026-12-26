@@ -1,0 +1,4 @@
+dist/
+*.link
+edulab.board.json
+__pycache__/

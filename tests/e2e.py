@@ -1,0 +1,153 @@
+"""Chạy app thật (chế độ --headless) với kho GitHub giả lập, đi hết các luồng chính."""
+import atexit, base64, http.server, json, socket, os, re, shutil, subprocess, sys, tempfile, threading, time, urllib.request, urllib.error, functools
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); T = tempfile.mkdtemp(); keep = "--keep" in sys.argv
+j = lambda *a: os.path.join(*a); W = lambda p, s: (os.makedirs(os.path.dirname(p), exist_ok=True), open(p, "w", encoding="utf-8", newline="").write(s)); RD = lambda p: open(p, encoding="utf-8", newline="").read()
+n = 0; procs = []; atexit.register(lambda: [q.kill() for q in procs])
+with socket.socket() as _s: _s.bind(("127.0.0.1", 0)); PORT = _s.getsockname()[1]
+def ok(c, m):
+    global n
+    if not c: print("FAIL", m); print(open(j(T, "app.log")).read()[-1500:]); sys.exit(1)
+    n += 1; print("ok  ", m)
+root, dl = j(T, "Tên Việt", "AI Trained"), j(T, "Tên Việt"); D = j(root, "01 AI Agent")
+body = "# ROLE\nThese instructions are version {v}.\nTheo hướng dẫn v{v}. Ví dụ v3.1 và 13.15 không đổi.\n" + "\n".join(f"Rule {i}: keep the scene number {i} exactly as the script says, with no change." for i in range(400)) + "\n"
+W(j(D, "01-ai-agent-v3.15-rà-lỗi-kịch-bản.txt"), body.format(v="3.15")); W(j(D, "01-ai-agent-v3.14-biến-thể.txt"), body.format(v="3.14"))
+W(j(root, "02 AI Generate", "02-ai-generate-v2.16-biến-thể-đạo-cụ (1).txt"), body.format(v="2.16")); W(j(root, "03 AI Edit Prompt", "03-ai-fix-v1.7-an-toàn.txt"), "fix\n" * 50); W(j(root, "02 AI Generate", "02-ai-generate-GRACE-SOLO-v2.3.1-x.txt"), "nhánh"); os.utime(j(root, "02 AI Generate", "02-ai-generate-GRACE-SOLO-v2.3.1-x.txt"), (1.7e9, 1.7e9)); W(j(root, "04 AI Summary & Analyzing", "04-ai-summary.txt"), "tóm tắt"); W(j(root, "ghi chú.txt"), "x")
+# kho GitHub giả
+repo = j(T, "www", "Sabole023", "kho", "HEAD"); os.makedirs(j(repo, "tools")); shutil.copy(j(R, "tools/publish.py"), j(repo, "tools"))
+box = j(T, "gopy"); os.makedirs(box); subprocess.run("git init -q -b main && git config user.email t@t && git config user.name t && git config commit.gpgsign false && git commit -q --allow-empty -m x", shell=True, check=True, cwd=box)
+g = lambda *a: subprocess.run(["git", "-C", repo, *a], check=True, capture_output=True); g("init", "-q", "-b", "main"); g("config", "user.email", "t@t"); g("config", "user.name", "t"); g("config", "commit.gpgsign", "false")
+pub = lambda *a, **k: subprocess.run([sys.executable, j(repo, "tools/publish.py"), *a], capture_output=True, text=True, env={**os.environ, **k})
+link = pub("--newkey", "Sabole023/kho").stdout.strip(); ok(re.match(r"https://github.com/Sabole023/kho#[\w-]{43}$", link), "tạo link có khóa")
+def gi(*a, inp=None, **e): return subprocess.run(["git", "-C", repo, *a], check=True, capture_output=True, input=inp, env={**os.environ, **e}).stdout
+class H(http.server.SimpleHTTPRequestHandler):
+    """Phục vụ file thô và một phần GitHub API vừa đủ cho việc đăng, chạy trên git thật."""
+    conflict = 0
+    def log_message(s, *a): pass
+    def out(s, code, o): b = o if isinstance(o, bytes) else json.dumps(o).encode(); s.send_response(code); s.send_header("Content-Length", str(len(b))); s.end_headers(); s.wfile.write(b)
+    def do_GET(s): return s.api(None) if s.path.startswith("/api/") else super().do_GET()
+    def do_POST(s): s.api(json.loads(s.rfile.read(int(s.headers["Content-Length"]))))
+    do_PATCH = do_POST
+    def api(s, b):
+        tk = s.headers["Authorization"]; R1 = s.path.split("/")[4]; p = "/" + "/".join(s.path.split("/")[5:]) if s.path.count("/") > 4 else ""; gi = lambda *a, inp=None, **e: subprocess.run(["git", "-C", repo if R1 == "kho" else box, *a], check=True, capture_output=True, input=inp, env={**os.environ, **e}).stdout
+        if b is not None and not tk.endswith("_dung") and R1 == "kho": return s.out(403, {})
+        if tk.endswith("_sai"): return s.out(401, {})
+        if p == "": return s.out(200, {"default_branch": "main", "permissions": {"push": tk.endswith("_dung") if R1 == "kho" else tk.endswith(("_dung", "_gopy"))}})
+        if p.startswith("/git/ref/heads/"): return s.out(200, {"object": {"sha": gi("rev-parse", "HEAD").decode().strip()}})
+        if p.startswith("/git/trees/"): return s.out(200, {"sha": gi("rev-parse", "HEAD^{tree}").decode().strip(), "tree": [{"path": x} for x in gi("ls-tree", "-r", "--name-only", "HEAD").decode().split("\n") if x]})
+        if p.startswith("/git/commits/"): return s.out(200, {"tree": {"sha": gi("rev-parse", p[13:] + "^{tree}").decode().strip()}})
+        if p.startswith("/contents/"):
+            f, _, ref = p[10:].partition("?ref="); ref = ref or "HEAD"
+            try: return s.out(200, gi("show", ref + ":" + f))
+            except subprocess.CalledProcessError: return s.out(404, {})
+        if p == "/git/blobs": return s.out(201, {"sha": gi("hash-object", "-w", "--stdin", inp=base64.b64decode(b["content"])).decode().strip()})
+        if p == "/git/trees":
+            ix = {"GIT_INDEX_FILE": j(T, "ix")}; gi("read-tree", b["base_tree"], **ix)
+            gi("update-index", "--index-info", inp="".join(f"{'0' if t['sha'] is None else t['mode']} {t['sha'] or '0' * 40}\t{t['path']}\n" for t in b["tree"]).encode(), **ix); return s.out(201, {"sha": gi("write-tree", **ix).decode().strip()})
+        if p == "/git/commits": return s.out(201, {"sha": gi("commit-tree", b["tree"], "-p", b["parents"][0], "-m", b["message"]).decode().strip()})
+        if p.startswith("/git/refs/heads/"):
+            if H.conflict: H.conflict -= 1; gi("commit", "--allow-empty", "-q", "-m", "người khác")
+            if gi("merge-base", "HEAD", b["sha"]).decode().strip() != gi("rev-parse", "HEAD").decode().strip(): return s.out(422, {})
+            gi("reset", "-q", "--hard", b["sha"]); return s.out(200, {})
+srvh = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=j(T, "www"))); threading.Thread(target=srvh.serve_forever, daemon=True).start()
+exe = [j(R, "dist/Edulab.exe")] if os.name == "nt" else ["mono", "--debug", j(R, "dist/Edulab.exe")]
+def start(data="data", port=None):
+    p = subprocess.Popen(exe + ["--headless", "--data", j(T, data), "--port", str(port or PORT), "--token", "t", "--raw", f"http://127.0.0.1:{srvh.server_port}"], stdout=open(j(T, "app.log"), "a"), stderr=subprocess.STDOUT); procs.append(p)
+    for _ in range(80):
+        try: api("state", port=port); return p
+        except OSError: time.sleep(.25)
+    ok(False, "app khởi động")
+def api(op, tok="t", port=None, **q):
+    r = urllib.request.Request(f"http://127.0.0.1:{port or PORT}/api/" + op, json.dumps(q).encode(), {"X-Key": tok})
+    try: return json.load(urllib.request.urlopen(r, timeout=30))
+    except urllib.error.HTTPError as e: return {"code": e.code, **(json.loads(e.read() or b"{}"))}
+def until(f, m, s=25, port=None):
+    for _ in range(s * 4):
+        x = api("state", port=port)
+        if f(x): ok(True, m); return x
+        time.sleep(.25)
+    print(json.dumps(x, ensure_ascii=False)[:3000]); ok(False, m)
+A = lambda s, k="01-ai-agent": next(x for x in s["ais"] if x["key"] == k)
+p = start()
+ok(api("state", tok="sai")["code"] == 403, "từ chối lệnh không có mã phiên")
+pv = api("scan", root=root)["ais"]; ok([(x["raw"], x["ver"]) for x in pv] == [("3.15", "4.5"), ("2.16", "3.6"), ("1.7", "1.7"), ("1.0", "1.0")], "xem trước: 3.15 thành 4.5, 2.16 thành 3.6, 1.7 giữ nguyên, file chưa có số là 1.0")
+api("enter", hide=True); base = dict(root=root, downloads=dl, auto=True, watch=True, startup=False)
+ok(api("settings", **base, source="https://github.com/a/b")["error"].startswith("Link GitHub"), "báo lỗi khi link thiếu khóa")
+api("settings", **base, source=""); s = api("state"); a = A(s); t = RD(j(D, a["file"]))
+ok(a["file"] == "01-ai-agent-v4.5-rà-lỗi-kịch-bản.txt" and t == body.format(v="4.5"), "đổi số trong tên và trong nội dung, không đụng số khác")
+ok(sorted(os.listdir(j(D, "Old"))) == ["01-ai-agent-v3.14-biến-thể.txt", "01-ai-agent-v3.15-rà-lỗi-kịch-bản.txt"] and os.path.exists(j(root, "ghi chú.txt")), "bản cũ vào Old, file khác không bị động")
+ok(A(s, "02-ai-generate")["folder"].endswith("02 AI Generate"), "nhận đúng thư mục con của từng AI")
+ok(sorted(os.listdir(j(root, "02 AI Generate"))) == ["02-ai-generate-GRACE-SOLO-v2.3.1-x.txt", "02-ai-generate-v3.6-biến-thể-đạo-cụ.txt", "Old"] and os.listdir(j(root, "04 AI Summary & Analyzing")) == ["04-ai-summary.txt"], "nhánh GRACE-SOLO và file chưa có số được để yên")
+# liên kết Gemini
+ok("Đường dẫn" in api("link-save", key="01-ai-agent", name="x", url="javascript:alert(1)")["error"], "chặn đường dẫn không phải web")
+api("link-save", key="01-ai-agent", name="Agent chính", url="https://gemini.google.com/gems/edit/abc123"); l = A(api("state"))["links"][0]
+r = api("link-open", key="01-ai-agent", id=l["id"]); ok(r.get("ok"), "mở liên kết: " + str(r)); import hashlib; sl = RD(j(T, "data", "shell.log")); ok("open https://gemini.google.com/gems/edit/abc123" in sl and "copy " + hashlib.sha256(t.encode()).hexdigest() in sl, "bấm nút: chép đúng nội dung và mở đúng trang")
+api("link-done", key="01-ai-agent", id=l["id"], done=True); ok(A(api("state"))["links"][0]["ver"] == "4.5", "ghi nhớ Gemini đang giữ v4.5")
+# sửa tay ít -> thêm một chấm
+W(j(D, a["file"]), t.replace("number 7 exactly", "number 7 always")); s = until(lambda s: A(s)["edited"], "phát hiện file bị sửa tay"); ok(A(s)["editVer"] == "4.5.1", "sửa ít thành 4.5.1")
+ok(api("changes", key="01-ai-agent", ver="edit")["add"] == 1, "xem được thay đổi đang sửa"); api("save-edit", key="01-ai-agent"); a = A(api("state")); ok(a["ver"] == "4.5.1" and "version 4.5.1." in RD(j(D, a["file"])) and RD(j(D, "Old", "01-ai-agent-v4.5-rà-lỗi-kịch-bản.txt")) == t, "lưu 4.5.1, bản 4.5 gốc còn nguyên")
+# nạp file sửa nhiều
+big = t + "\n".join(f"New rule {i} about colour and light in every scene." for i in range(60)); d = api("import", name="01-ai-agent-v4.5-thêm.txt", text=big, dry=True); ok((d["ver"], d["kind"], d["small"]) == ("4.6", "lon", "4.5.2"), "nạp file sửa nhiều đề xuất 4.6")
+# Downloads
+W(j(dl, "01-ai-agent-v3.16-theo-mùa (1).txt"), big.replace("4.5", "3.16")); s = until(lambda s: A(s)["ver"] == "4.6", "tự bắt v3.16 trong Downloads và cài thành 4.6"); ok("version 4.6." in RD(j(D, A(s)["file"])) and A(s)["links"][0]["ver"] == "4.5", "skill Gemini chuyển sang cần dán lại")
+W(j(dl, "01-ai-agent-v2.9-cũ.txt"), "cũ"); until(lambda s: any("bỏ qua" in x["text"] and "2.9" in x["a"] for x in s["log"]), "bỏ qua file cũ hơn trong Downloads")
+# GitHub
+W(j(T, "w", "01-ai-agent-v4.6-theo-mùa.txt"), RD(j(D, A(api("state"))["file"]))); r = pub("--file", j(T, "w", "01-ai-agent-v4.6-theo-mùa.txt"), "--no-push", EDULAB_LINK=link); ok("v4.6" in r.stdout, "phát hành lần đầu lên kho: " + r.stderr[-200:])
+W(j(T, "w", "01-ai-agent-v4.7-mùa-hè.txt"), big.replace("version 4.5", "version 4.7").replace("v4.5", "v4.7") + "\n" + "\n".join(f"Summer rule {i}: bright light and light clothes for all." for i in range(50))); r = pub("--file", j(T, "w", "01-ai-agent-v4.7-mùa-hè.txt"), "--note", "Thêm quy tắc mùa hè", "--no-push", EDULAB_LINK=link); ok("v4.7 (sửa nhiều" in r.stdout, "script tự chọn 4.7: " + r.stdout[:80] + r.stderr[-200:])
+raw = b"".join(open(j(repo, "data", f), "rb").read() for f in os.listdir(j(repo, "data"))); ok(b"ROLE" not in raw and b"ai-agent" not in raw, "trên kho không đọc được nội dung hay tên file")
+bad = link[:-3] + ("AAA" if link[-3:] != "AAA" else "BBB"); api("settings", **base, source=bad); until(lambda s: s["remoteBad"] and "Khóa" in s["remote"], "báo rõ khi link sai khóa")
+api("settings", **base, source=link); s = until(lambda s: A(s)["ver"] == "4.7", "tự tải v4.7 từ GitHub"); ok(not s["admin"] and all("Chỉ admin" in x["error"] for x in (api("rollback", key="01-ai-agent", ver="4.5"), api("import", key="01-ai-agent", name="a.txt", text="x"), api("plan-save", title="x"), api("publish-ai"), api("template-publish", dir=root))), "người dùng thường chỉ xem, không sửa hay đăng được"); ok(A(s)["history"][-1]["note"] == "Thêm quy tắc mùa hè" and "version 4.7." in RD(j(D, A(s)["file"])), "file đúng nội dung, có mô tả thay đổi"); ok("notify 01 Ai " not in RD(j(T, "data", "shell.log")) and "notify 01 AI Agent đã lên v4.7" in RD(j(T, "data", "shell.log")), "gửi thông báo")
+# tắt tự động
+api("settings", **{**base, "auto": False}, source=link); f = RD(j(T, "w", "01-ai-agent-v4.7-mùa-hè.txt")); W(j(T, "w", "01-ai-agent-v4.7-chỉnh-nhẹ.txt"), f.replace("Summer rule 3:", "Summer rule three:")); r = pub("--file", j(T, "w", "01-ai-agent-v4.7-chỉnh-nhẹ.txt"), "--no-push", EDULAB_LINK=link); ok("v4.7.1 (sửa ít" in r.stdout, "script tự chọn 4.7.1 khi sửa ít")
+api("check"); s = until(lambda s: A(s)["pending"], "tắt tự động: chỉ báo, chưa cài"); ok(A(s)["ver"] == "4.7", "file vẫn là 4.7"); ok(api("install", key="01-ai-agent").get("ok"), "bấm cập nhật"); ok(A(api("state"))["ver"] == "4.7.1", "lên 4.7.1")
+# quay lại, mất file, khởi động lại
+ok(api("admin", code="github_pat_dung").get("ok"), "thành admin bằng khóa GitHub"); ok(api("rollback", key="01-ai-agent", ver="3.14").get("ok") and A(api("state"))["ver"] == "4.4" and "version 4.4." in RD(j(D, A(api("state"))["file"])), "dùng lại bản tên cũ 3.14 thành 4.4"); ok(api("rollback", key="01-ai-agent", ver="4.5").get("ok"), "quay lại 4.5"); ok(RD(j(D, A(api("state"))["file"])) == t, "đúng nội dung 4.5"); api("settings", **base, source=link); time.sleep(6); ok(A(api("state"))["ver"] == "4.5", "không tự nhảy lại bản vừa bỏ")
+os.remove(j(D, A(api("state"))["file"])); until(lambda s: A(s)["problem"], "báo khi file bị xóa"); api("restore", key="01-ai-agent"); until(lambda s: not A(s)["problem"], "khôi phục file")
+p.terminate(); p.wait(); p = start(); s = api("state"); ok(A(s)["ver"] == "4.5" and len(A(s)["links"]) == 1 and s["setup"], "mở lại app vẫn giữ mọi thứ")
+r = pub("--file", j(T, "w", "01-ai-agent-v4.7-chỉnh-nhẹ.txt"), "--size", "lon", "--no-push", EDULAB_LINK=link); ok("giống hệt" in r.stderr, "script không phát hành bản không đổi")
+# đăng AI từ app
+api("admin-leave"); ok("chưa có quyền ghi" in api("admin", code="github_pat_chidoc")["error"] and "hết hạn" in api("admin", code="github_pat_sai")["error"] and "chưa có mã" in api("admin", code="EDU-AAAAA-AAAAA-AAAAA-AAAAA")["error"] and not api("state")["admin"], "từ chối khóa sai, khóa chỉ đọc và mã bịa")
+ok(api("admin", code="github_pat_dung").get("ok") and b"_dung" not in open(j(T, "data", "publisher.bin"), "rb").read(), "nhận quyền admin, khóa lưu ở dạng mã hóa")
+code = api("admin-code")["code"]; ok(re.match(r"EDU(-[A-Z2-9]{5}){4}$", code), "tạo mã admin")
+H.conflict = 1; r = api("publish-ai"); s = api("state"); ok(r.get("n") == 3 and A(s, "02-ai-generate")["lastRemote"] == "3.6" and H.conflict == 0, "đăng các AI chưa có trên GitHub, tự làm lại khi có người đăng cùng lúc: " + str(r))
+ok("02  ai-generate  v3.6" in pub("--list", EDULAB_LINK=link).stdout, "script đọc được bản do app đăng")
+# template
+tp = j(T, "Tên Việt", "Template"); src = j(T, "goc", "Mẫu dự án"); BIN = bytes(range(256)) * 400
+W(j(src, "Kịch bản", "mẫu 01.txt"), "một"); W(j(src, "đọc trước.md"), "hai"); W(j(src, "Old", "bỏ qua.txt"), "x"); W(j(src, "~$tạm.docx"), "x"); [W(j(src, "Kịch bản", f"cảnh {i}.txt"), f"cảnh {i}") for i in range(30)]; open(j(src, "ảnh.png"), "wb").write(BIN); os.makedirs(j(src, "Video", "Generated", "Gud")); W(j(src, "Source", "Hạn chế tóc nâu.txt"), ""); W(j(src, "Thông tin chung.txt"), "Kịch bản mới #EE\r\n\r\n*Tóm tắt:")
+x = api("template-scan", dir=src); ok(len(x["added"]) == 40 and x["ver"] == "1.0", "quét folder template, bỏ Old và file tạm")
+ok(api("template-publish", dir=src, note="Bản đầu").get("ok"), "đăng template"); s = api("state"); ok(s["template"]["ver"] == "1.0" and open(j(tp, "ảnh.png"), "rb").read() == BIN and not os.path.exists(j(tp, "Old")) and os.path.isdir(j(tp, "Video", "Generated", "Gud")) and os.path.getsize(j(tp, "Source", "Hạn chế tóc nâu.txt")) == 0, "máy người đăng có đủ template")
+ok("giống hệt" in api("template-publish", dir=src)["error"], "không đăng lại folder không đổi")
+raw = b"".join(open(j(d, f), "rb").read() for d, _, fs in os.walk(j(repo, "data")) for f in fs); ok(b"PNG" not in raw and BIN[:64] not in raw and "cảnh".encode() not in raw, "template trên kho cũng được mã hóa")
+# máy của người khác, chỉ có app và link
+P2 = PORT + 1 if PORT < 65000 else PORT - 1; p2 = start("data2", P2); r2 = j(T, "máy hai", "AI"); api("settings", port=P2, root=r2, downloads=dl, auto=True, watch=False, startup=False, source=link)
+s = until(lambda s: s["template"] and len([a for a in s["ais"] if a["ver"]]) == 4, "người mới nhận đủ 4 AI và template", port=P2); t2 = j(T, "máy hai", "Template")
+ok(not s["publisher"] and open(j(t2, "ảnh.png"), "rb").read() == BIN and RD(j(t2, "Kịch bản", "mẫu 01.txt")) == "một" and os.path.isdir(j(r2, "02 AI Generate")) and os.path.isdir(j(t2, "Video", "Generated", "Gud")), "đúng nội dung, đúng tên thư mục")
+W(j(t2, "đọc trước.md"), "người nhận tự sửa"); W(j(src, "đọc trước.md"), "hai, đã sửa"); os.remove(j(src, "Kịch bản", "cảnh 5.txt")); x = api("template-scan", dir=src); ok((x["ver"], x["changed"], x["removed"]) == ("1.0.1", ["đọc trước.md"], ["Kịch bản/cảnh 5.txt"]), "sửa ít: template 1.0.1")
+pj = j(T, "Dự án"); os.makedirs(pj); ok(api("project-create", port=P2, name="EE722 Thiệp", dest=pj).get("ok") and os.path.isdir(j(pj, "EE722 Thiệp", "Video", "Generated", "Gud")) and RD(j(pj, "EE722 Thiệp", "Thông tin chung.txt")) == "Kịch bản mới #EE722\r\n\r\n*Tóm tắt:" and "Đã có" in api("project-create", port=P2, name="EE722 Thiệp", dest=pj)["error"], "tạo dự án mới từ template, đủ thư mục trống, tự điền mã kịch bản")
+nb = len(os.listdir(j(repo, "data", "t"))); api("template-publish", dir=src, note="Sửa hướng dẫn"); api("check", port=P2); until(lambda s: s["template"]["ver"] == "1.0.1", "máy kia tự nhận bản mới", port=P2)
+ok(RD(j(t2, "đọc trước.md")) == "hai, đã sửa" and RD(j(t2, "Old", "v1.0", "đọc trước.md")) == "người nhận tự sửa" and not os.path.exists(j(t2, "Kịch bản", "cảnh 5.txt")) and os.path.exists(j(t2, "Old", "v1.0", "Kịch bản", "cảnh 5.txt")), "bản người nhận tự sửa được giữ trong Old, file đã bỏ cũng vào Old")
+ok(len(os.listdir(j(repo, "data", "t"))) == nb - 1, "chỉ tải lên file thay đổi, dọn file không còn dùng")
+W(j(src, "thêm.txt"), "mới"); r = pub("--template", src, "--note", "từ script", "--no-push", EDULAB_LINK=link); ok("template v1.0.2" in r.stdout, "script cũng đăng được template: " + r.stdout + r.stderr[-300:]); api("check"); until(lambda s: s["template"]["ver"] == "1.0.2", "app nhận bản do script đăng")
+# vai trò và mã admin trên máy thứ hai
+ok("không đúng" in api("admin", port=P2, code="EDU-AAAAA-AAAAA-AAAAA-AAAAA")["error"], "mã admin sai bị từ chối"); ok(api("admin", port=P2, code=code.lower().replace("-", " ")).get("ok") and api("state", port=P2)["admin"], "mã admin đúng thì thành admin"); api("admin-leave", port=P2)
+# góp ý: người dùng gửi, admin duyệt
+ok("khác kho chính" in api("inbox", repo="Sabole023/kho", token="github_pat_gopy")["error"] and "ghi được cả vào kho chính" in api("inbox", repo="Sabole023/gopy", token="github_pat_dung")["error"], "không cho phát khóa mở được kho chính")
+ok(api("inbox", repo="Sabole023/gopy", token="github_pat_gopy").get("ok"), "mở mục góp ý"); api("check", port=P2); until(lambda s: s["inbox"], "máy kia thấy mục góp ý", port=P2)
+def attach(name, data, port):
+    import urllib.parse; return json.load(urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port}/api/attach?" + urllib.parse.quote(name, safe=""), data, {"X-Key": "t"})))
+f1, f2 = attach("Prompt của tôi/cảnh 1.txt", "prompt riêng".encode(), P2), attach("ảnh mẫu.png", BIN, P2)
+ok("ít nhất một AI" in api("request", port=P2, kind="add", text="x", ais=[], files=[])["error"], "bắt buộc chọn AI")
+r = api("request", port=P2, kind="change", text="Thêm góc máy cận mặt\nkhi hai người nói chuyện", by="Lan", ais=["ai-agent", "ai-fix"], tags=["camera", "talk"], files=[f1, f2]); ok(r.get("ok"), "người dùng gửi góp ý kèm file: " + str(r))
+gone = b"".join(gi("cat-file", "blob", x.split()[2].decode()) for x in subprocess.run(["git", "-C", box, "ls-tree", "-r", "HEAD"], capture_output=True).stdout.split(b"\n") if x) if False else subprocess.run(["git", "-C", box, "grep", "-a", "-c", "Lan", "HEAD"], capture_output=True).stdout; ok(not gone, "góp ý cũng được mã hóa trên kho")
+api("check"); s = until(lambda s: s["requests"], "admin nhận được góp ý"); q1 = s["requests"][0]; ok(q1["by"] == "Lan" and q1["tags"] == ["camera", "talk"] and [f["name"] for f in q1["files"]] == ["Prompt của tôi/cảnh 1.txt", "ảnh mẫu.png"] and s["notes"][0]["title"] == "Góp ý mới" and not s["notes"][0]["read"], "đủ nội dung, chủ đề, file, có thông báo chưa xem")
+d = urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{PORT}/api/file?{q1['id']}/1", headers={"X-Key": "t"})).read(); ok(d == BIN, "admin mở được ảnh đính kèm")
+ok("Chỉ admin" in api("request-status", port=P2, id=q1["id"], status="added")["error"], "người gửi không tự duyệt được")
+api("request-status", id=q1["id"], status="approved"); s = api("state"); ok(s["board"]["upcoming"][0]["title"] == "Thêm góc máy cận mặt" and s["board"]["upcoming"][0]["ais"] == ["ai-agent", "ai-fix"], "duyệt thì tự vào Sắp tới")
+api("check", port=P2); s = until(lambda s: s["board"]["status"].get(q1["id"], {}).get("s") == "approved", "người gửi thấy đã duyệt", port=P2)
+api("request-status", id=q1["id"], status="added"); ok(not api("state")["board"]["upcoming"], "đã thêm thì rời Sắp tới"); api("check", port=P2); s = until(lambda s: s["notes"][0]["title"] == "Góp ý của bạn đã được thêm", "người gửi được báo khi đã thêm", port=P2)
+api("read", port=P2); ok(all(x["read"] for x in api("state", port=P2)["notes"]), "đánh dấu đã xem hết")
+api("plan-save", title="Quy tắc mùa hè", text="", state="doing", ais=["ai-agent"]); api("prefs", lang="en", theme="dark"); s = api("state"); ok(s["board"]["upcoming"][0]["state"] == "doing" and s["lang"] == "en" and s["theme"] == "dark", "thêm thay đổi sắp tới, đổi ngôn ngữ và giao diện"); api("prefs", lang="vi", theme="light")
+import importlib.util as iu; sp = iu.spec_from_file_location("p", j(R, "tools/publish.py")); m = iu.module_from_spec(sp); sp.loader.exec_module(m)
+ok([m.vs(m.norm(*x)) for x in ((2, 10, 0), (3, 0, 1), (2, 9, 10), (3, 15, 0))] == ["3.0", "3.0.1", "3.0", "4.5"], "2.9 lên 3.0, 3.0.1, 2.9.9 lên 3.0")
+print(n, "kiểm tra đạt")
+if keep: print("PORT", PORT, P2, link, repo, flush=True); time.sleep(3600)
+p.terminate(); srvh.shutdown(); shutil.rmtree(T, ignore_errors=True)
