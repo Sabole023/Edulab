@@ -124,7 +124,6 @@ Bạn là người dùng.	You are a user.	你是普通用户。
 Bạn muốn	You want to	你想要
 Bạn đang có quyền admin	You now have admin rights	你已获得管理员权限
 Bạn đã sửa file này: {0}.	You edited this file: {0}.	你修改了此文件：{0}。
-Bấm sau khi đã dán và lưu trên Gemini.	Click after you have pasted and saved it in Gemini.	在 Gemini 中粘贴并保存后点击。
 Bấm vào một file để mở vị trí của nó trong máy.	Click a file to show it in its folder.	点击文件可打开其所在位置。
 Bắt đầu	Start	开始
 Bỏ	Removed	移除
@@ -140,7 +139,6 @@ Chưa có link GitHub. Mở Cài đặt để dán link.	No GitHub link yet. Ope
 Chưa có template	No template yet	还没有模板
 Chưa có thông báo nào.	No notifications yet.	暂无通知。
 Chưa cập nhật được template, có thể một file đang mở. {0}	The template could not be updated. A file may be open. {0}	模板未能更新，可能有文件正在打开。{0}
-Chưa dán bản nào	Nothing pasted yet	尚未粘贴任何版本
 Chỉ admin mới làm được việc này.	Only an admin can do this.	只有管理员才能执行此操作。
 Chọn	Browse	选择
 Chọn file bạn đã sửa. App so với bản cũ rồi đề xuất số phiên bản.	Pick the file you edited. The app compares it with the old version and suggests a number.	选择你修改过的文件，应用会与旧版比较并建议版本号。
@@ -151,9 +149,7 @@ Chọn thư mục chứa các file AI để bắt đầu.	Choose the folder that
 Chờ duyệt	Pending	待审核
 Cài đặt	Settings	设置
 Các AI đã được train. Bấm vào một AI để xem nó làm được gì.	Your trained AIs. Click one to see what it can do.	已训练好的 AI，点击查看它能做什么。
-Các AI đã được train. Bấm vào một AI để xem nó làm được gì. Chấm xanh là trang Gemini chưa có bản mới nhất.	Your trained AIs. Click one to see what it can do. A blue dot means the Gemini page does not have the latest version.	已训练好的 AI，点击查看它能做什么。蓝点表示 Gemini 页面还不是最新版本。
 Các việc AI này xử lý được. Dán nội dung AI vào Gemini rồi giao đúng những việc này.	Jobs this AI handles. Paste the AI into Gemini, then give it any of these.	该 AI 能处理的工作。把它粘贴到 Gemini 后即可交给它这些任务。
-Còn {0} skill Gemini cần dán lại.	{0} Gemini skills still need the new version.	还有 {0} 个 Gemini 技能需要重新粘贴。
 Có bản mới	New version available	有新版本
 Có lỗi	Something went wrong	出错了
 Có lỗi: {0}	Something went wrong: {0}	出错了：{0}
@@ -306,7 +302,6 @@ Thêm file	Add file	添加文件
 Thêm file AI đầu tiên, hoặc kéo file thả vào đây.	Add your first AI file, or drop one here.	添加第一个 AI 文件，或将文件拖放到这里。
 Thêm link	Add link	添加链接
 Thêm link GitHub để nhận template dùng chung.	Add the GitHub link to receive the shared template.	添加 GitHub 链接以接收共用模板。
-Thêm trang chỉnh sửa skill để mở nhanh mỗi khi có bản mới.	Add the skill's edit page to open it quickly for every new version.	添加技能编辑页面，每次有新版本时即可快速打开。
 Thêm vào Edulab với phiên bản {0}.	Adds it to Edulab as version {0}.	以版本 {0} 添加到 Edulab。
 Thông báo	Notifications	通知
 Thư mục AI	AI folder	AI 文件夹
@@ -321,7 +316,6 @@ Thấy {0} trong Downloads nhưng chưa thuộc AI nào. Bấm Nạp file nếu 
 Thời lượng và nhịp	Length and pace	时长与节奏
 Tiêu đề	Title	标题
 Toàn cảnh các AI, tốc độ cập nhật và góp ý của mọi người.	Your AIs, how fast they change and what people ask for, at a glance.	一览所有 AI、更新速度和大家的反馈。
-Trang này chưa có v{0}. Bấm để chép nội dung và mở trang.	This page does not have v{0}. Click to copy the prompt and open the page.	此页面还不是 v{0}。点击可复制内容并打开页面。
 Trang phục	Outfit	服装
 Trạng thái	Status	状态
 Trở thành admin	Become an admin	成为管理员
@@ -356,7 +350,6 @@ Xem phần bạn vừa sửa	Show your edits	查看你的修改
 Xem thay đổi	Show changes	查看更改
 Xác nhận	Confirm	确认
 Xóa	Delete	删除
-Xóa liên kết	Delete link	删除链接
 bản bạn đang sửa	your edited copy	你正在修改的版本
 bỏ {0} từ	{0} words removed	删除 {0} 词
 không có thay đổi	no changes	没有更改
@@ -392,21 +385,15 @@ từ file bạn nạp	from the file you loaded	来自你载入的文件
 Ánh sáng và màu	Light and colour	光线与色彩
 Âm thanh	Sound	声音
 Đang cập nhật template	Updating template	正在更新模板
-Đang giữ v{0}	Has v{0}	当前为 v{0}
 Đang lưu	Saving	正在保存
 Đang so sánh…	Comparing…	正在比较…
 Đang tải template lên	Uploading template	正在上传模板
 Đang đăng AI	Publishing AIs	正在发布 AI
 Đang ở bản mới nhất	You have the latest version	已是最新版本
-Đánh dấu chưa dán	Mark as not pasted	标记为未粘贴
-Đánh dấu đã có v{0}	Mark as having v{0}	标记为已有 v{0}
 Đánh dấu đã thêm	Mark as added	标记为已采纳
 Đã chuyển về chờ duyệt	Moved back to pending	已改回待审核
 Đã chép v{0}	Copied v{0}	已复制 v{0}
-Đã chép v{0}. Dán vào trang vừa mở rồi bấm Đã dán xong	Copied v{0}. Paste it into the page that opened, then click Pasted	已复制 v{0}。粘贴到刚打开的页面，然后点击“已粘贴”
-Đã có v{0}	Has v{0}	已有 v{0}
 Đã duyệt	Approved	已通过
-Đã dán xong	Pasted	已粘贴
 Đã dùng lại bản cũ	Older version is in use	已改用旧版本
 Đã khôi phục bản gốc	Original restored	已恢复原版
 Đã lưu cài đặt	Settings saved	设置已保存
@@ -416,7 +403,6 @@ từ file bạn nạp	from the file you loaded	来自你载入的文件
 Đã thêm	Added	已采纳
 Đã xem hết	Mark all read	全部已读
 Đã xóa	Deleted	已删除
-Đã xóa liên kết	Link deleted	链接已删除
 Đã đánh dấu là đã thêm	Marked as added	已标记为已采纳
 Đã đăng template {0}. Mọi người sẽ tự nhận được	Template {0} published. Everyone will receive it	模板 {0} 已发布，所有人都会自动收到
 Đã đăng tất cả lên GitHub	All published to GitHub	已全部发布到 GitHub
@@ -430,7 +416,6 @@ từ file bạn nạp	from the file you loaded	来自你载入的文件
 Đường dẫn	Address	网址
 Đường dẫn chưa đúng. Hãy sao chép nguyên địa chỉ trên thanh trình duyệt, bắt đầu bằng https://	The address is not right. Copy it from the browser, starting with https://	网址不正确，请从浏览器地址栏完整复制，以 https:// 开头
 Đường dẫn không hợp lệ.	The path is not valid.	路径无效。
-Đường dẫn tới trang chỉnh sửa skill của bạn. Bấm Mở là app chép sẵn nội dung mới nhất, bạn chỉ cần dán.	Links to your skill edit pages. Open copies the latest prompt, so you only have to paste.	你的技能编辑页面链接。点击“打开”会自动复制最新内容，你只需粘贴。
 Đạo cụ	Prop	道具
 Định dạng kết quả	Output format	输出格式
 Độ dài prompt	Prompt length	提示词长度
@@ -574,3 +559,17 @@ Làm nốt các bước còn lại, mỗi bước chỉ một lần.	Finish the 
 Xong	Done	完成
 Để sau	Later	稍后
 Đã nối GitHub. Máy này đăng được cho mọi người	GitHub is connected. This computer can publish for everyone	已连接 GitHub，本机可向所有人发布
+Chép nội dung mới rồi dán vào Gemini Skills.	Copy the new prompt and paste it into Gemini Skills.	复制新内容并粘贴到 Gemini Skills。
+Chưa có đường dẫn Gemini Skills.	No Gemini Skills address yet.	还没有 Gemini Skills 链接。
+Bạn đang mở Edulab ngay trong file nén. Hãy giải nén ra một thư mục trước, rồi mở Edulab.exe ở đó.	You are opening Edulab inside the zip file. Extract it to a folder first, then open Edulab.exe there.	你正在压缩包内打开 Edulab。请先解压到文件夹，再打开其中的 Edulab.exe。
+Bản này chưa chép sang Gemini. Bấm Xuất prompt, chọn Chép nội dung rồi dán vào Gemini Skills.	Not copied to Gemini yet. Click Export prompt, choose Copy content, then paste it into Gemini Skills.	此版本尚未复制到 Gemini。点击“导出提示词”，选择复制内容，然后粘贴到 Gemini Skills。
+Các AI đã được train. Bấm vào một AI để xem nó làm được gì. Chấm xanh là bản chưa chép sang Gemini.	Your trained AIs. Click one to see what it can do. A blue dot means that version is not copied to Gemini yet.	已训练的 AI。点击查看功能。蓝点表示该版本尚未复制到 Gemini。
+Một đường dẫn dùng chung cho tất cả AI. Bấm mở, chọn skill cần cập nhật rồi dán nội dung đã chép.	One address for all AIs. Open it, pick the skill to update, then paste what you copied.	所有 AI 共用一个链接。打开后选择要更新的技能，再粘贴已复制的内容。
+Dán đường dẫn trang skill của bạn một lần, dùng cho tất cả AI.	Paste your skills page address once. It works for every AI.	只需粘贴一次你的技能页面链接，即可用于所有 AI。
+{0} AI có bản mới chưa chép sang Gemini.	{0} AIs have a new version not copied to Gemini yet.	有 {0} 个 AI 的新版本尚未复制到 Gemini。
+Bạn đã chép bản mới nhất của tất cả AI.	You have copied the latest version of every AI.	你已复制所有 AI 的最新版本。
+Mở Gemini Skills	Open Gemini Skills	打开 Gemini Skills
+Sửa đường dẫn	Edit address	修改链接
+Dùng chung cho tất cả AI.	Shared by all AIs.	所有 AI 共用。
+Mở trang skill của bạn trên Gemini rồi chép địa chỉ trên thanh trình duyệt.	Open your skills page in Gemini and copy the address from the browser.	在 Gemini 中打开你的技能页面，复制浏览器地址栏中的链接。
+Đã lưu đường dẫn	Address saved	链接已保存

@@ -82,17 +82,16 @@ ok(sorted(os.listdir(j(D, "Old"))) == ["01-ai-agent-v3.14-biến-thể.txt", "01
 ok(A(s, "02-ai-generate")["folder"].endswith("02 AI Generate"), "nhận đúng thư mục con của từng AI")
 ok(sorted(os.listdir(j(root, "02 AI Generate"))) == ["02-ai-generate-GRACE-SOLO-v2.3.1-x.txt", "02-ai-generate-v3.6-biến-thể-đạo-cụ.txt", "Old"] and os.listdir(j(root, "04 AI Summary & Analyzing")) == ["04-ai-summary.txt"], "nhánh GRACE-SOLO và file chưa có số được để yên")
 # liên kết Gemini
-ok("Đường dẫn" in api("link-save", key="01-ai-agent", name="x", url="javascript:alert(1)")["error"], "chặn đường dẫn không phải web")
-api("link-save", key="01-ai-agent", name="Agent chính", url="https://gemini.google.com/gems/edit/abc123"); api("link-save", key="01-ai-agent", url="https://gemini.google.com/gems/edit/abc123"); l = A(api("state"))["links"]; ok(len(l) == 1 and l[0]["name"] == "Gemini Skills", "mỗi AI chỉ một đường dẫn, tên cố định"); l = l[0]
-r = api("link-open", key="01-ai-agent", id=l["id"]); ok(r.get("ok"), "mở liên kết: " + str(r)); import hashlib; sl = RD(j(T, "data", "shell.log")); ok("open https://gemini.google.com/gems/edit/abc123" in sl and "copy " + hashlib.sha256(t.encode()).hexdigest() in sl, "bấm nút: chép đúng nội dung và mở đúng trang")
-api("link-done", key="01-ai-agent", id=l["id"], done=True); ok(A(api("state"))["links"][0]["ver"] == "4.5", "ghi nhớ Gemini đang giữ v4.5")
+ok("Đường dẫn" in api("gemini-save", url="javascript:alert(1)")["error"] and "Chưa có" in api("gemini-open")["error"], "chặn đường dẫn không phải web")
+api("gemini-save", url="gemini.google.com/gems/view"); ok(api("state")["gemini"] == "https://gemini.google.com/gems/view" and api("gemini-open").get("ok"), "một đường dẫn Gemini Skills cho mọi AI"); api("copy", key="01-ai-agent"); import hashlib; sl = RD(j(T, "data", "shell.log")); ok("open https://gemini.google.com/gems/view" in sl and "copy " + hashlib.sha256(t.encode()).hexdigest() in sl, "mở đúng trang, chép đúng nội dung")
+ok(A(api("state"))["gver"] == "4.5" and not A(api("state"), "02-ai-generate")["gver"], "ghi nhớ AI nào đã chép sang Gemini")
 # sửa tay ít -> thêm một chấm
 W(j(D, a["file"]), t.replace("number 7 exactly", "number 7 always")); s = until(lambda s: A(s)["edited"], "phát hiện file bị sửa tay"); ok(A(s)["editVer"] == "4.5.1", "sửa ít thành 4.5.1")
 ok(api("changes", key="01-ai-agent", ver="edit")["add"] == 1, "xem được thay đổi đang sửa"); api("save-edit", key="01-ai-agent"); a = A(api("state")); ok(a["ver"] == "4.5.1" and "version 4.5.1." in RD(j(D, a["file"])) and RD(j(D, "Old", "01-ai-agent-v4.5-rà-lỗi-kịch-bản.txt")) == t, "lưu 4.5.1, bản 4.5 gốc còn nguyên")
 # nạp file sửa nhiều
 big = t + "\n".join(f"New rule {i} about colour and light in every scene." for i in range(60)); d = api("import", name="01-ai-agent-v4.5-thêm.txt", text=big, dry=True); ok((d["ver"], d["kind"], d["small"]) == ("4.6", "lon", "4.5.2"), "nạp file sửa nhiều đề xuất 4.6")
 # Downloads
-W(j(dl, "01-ai-agent-v3.16-theo-mùa (1).txt"), big.replace("4.5", "3.16")); s = until(lambda s: A(s)["ver"] == "4.6", "tự bắt v3.16 trong Downloads và cài thành 4.6"); ok("version 4.6." in RD(j(D, A(s)["file"])) and A(s)["links"][0]["ver"] == "4.5", "skill Gemini chuyển sang cần dán lại")
+W(j(dl, "01-ai-agent-v3.16-theo-mùa (1).txt"), big.replace("4.5", "3.16")); s = until(lambda s: A(s)["ver"] == "4.6", "tự bắt v3.16 trong Downloads và cài thành 4.6"); ok("version 4.6." in RD(j(D, A(s)["file"])) and A(s)["gver"] == "4.5", "bản mới chuyển sang cần chép lại")
 W(j(dl, "01-ai-agent-v2.9-cũ.txt"), "cũ"); until(lambda s: any("bỏ qua" in x["text"] and "2.9" in x["a"] for x in s["log"]), "bỏ qua file cũ hơn trong Downloads")
 # GitHub
 W(j(T, "w", "01-ai-agent-v4.6-theo-mùa.txt"), RD(j(D, A(api("state"))["file"]))); r = pub("--file", j(T, "w", "01-ai-agent-v4.6-theo-mùa.txt"), "--no-push", EDULAB_LINK=link); ok("v4.6" in r.stdout, "phát hành lần đầu lên kho: " + r.stderr[-200:])
@@ -106,7 +105,7 @@ api("check"); s = until(lambda s: A(s)["pending"], "tắt tự động: chỉ b�
 # quay lại, mất file, khởi động lại
 api("prefs", autoPub=False); ok(api("admin", code="github_pat_dung").get("ok"), "thành admin bằng khóa GitHub"); ok(api("rollback", key="01-ai-agent", ver="3.14").get("ok") and A(api("state"))["ver"] == "4.4" and "version 4.4." in RD(j(D, A(api("state"))["file"])), "dùng lại bản tên cũ 3.14 thành 4.4"); ok(api("rollback", key="01-ai-agent", ver="4.5").get("ok"), "quay lại 4.5"); ok(RD(j(D, A(api("state"))["file"])) == t, "đúng nội dung 4.5"); api("settings", **base, source=link); time.sleep(6); ok(A(api("state"))["ver"] == "4.5", "không tự nhảy lại bản vừa bỏ")
 os.remove(j(D, A(api("state"))["file"])); until(lambda s: A(s)["problem"], "báo khi file bị xóa"); api("restore", key="01-ai-agent"); until(lambda s: not A(s)["problem"], "khôi phục file")
-p.terminate(); p.wait(); p = start(); s = api("state"); ok(A(s)["ver"] == "4.5" and len(A(s)["links"]) == 1 and s["setup"], "mở lại app vẫn giữ mọi thứ")
+p.terminate(); p.wait(); q_ = json.load(open(j(T, "data", "state.json"), encoding="utf-8")); q_["gemini"] = ""; q_["ais"][0]["links"] = [{"id": "x", "name": "cũ", "url": "https://gemini.google.com/gems/edit/cu", "ver": "4.5"}]; json.dump(q_, open(j(T, "data", "state.json"), "w", encoding="utf-8")); p = start(); s = api("state"); ok(s["gemini"] == "https://gemini.google.com/gems/edit/cu" and not A(s)["links"], "đường dẫn lưu từ bản cũ được chuyển thành đường dẫn chung"); ok(A(s)["ver"] == "4.5" and s["gemini"] and s["setup"], "mở lại app vẫn giữ mọi thứ")
 r = pub("--file", j(T, "w", "01-ai-agent-v4.7-chỉnh-nhẹ.txt"), "--size", "lon", "--no-push", EDULAB_LINK=link); ok("giống hệt" in r.stderr, "script không phát hành bản không đổi")
 # đăng AI từ app
 api("admin-leave"); ok("chưa có quyền ghi" in api("admin", code="github_pat_chidoc")["error"] and "hết hạn" in api("admin", code="github_pat_sai")["error"] and "chưa có mã" in api("admin", code="EDU-AAAAA-AAAAA-AAAAA-AAAAA")["error"] and not api("state")["admin"], "từ chối khóa sai, khóa chỉ đọc và mã bịa")

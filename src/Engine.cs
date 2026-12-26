@@ -15,7 +15,7 @@ namespace Edulab
     public class Pending { public string ver, blob, file, note, date, kind; public int add, rem; }
     public class AI
     {
-        public string key, title, folder, prefix, fam, ver, file, sha, lastRemote, problem; public string pubSha;   // fam: họ tên file mà AI này đang dùng
+        public string key, title, folder, prefix, fam, ver, file, sha, lastRemote, problem; public string pubSha, gver;   // fam: họ tên file mà AI này đang dùng. gver: bản đã chép sang Gemini gần nhất
         public List<LinkBox> links = new List<LinkBox>();
         public List<Hist> history = new List<Hist>();   // cũ trước, mới sau
         public Pending pending;
@@ -29,7 +29,7 @@ namespace Edulab
         public string root = "", downloads = "", source = "", tdir = "", pdir = "";
         public Template template;
         public bool setup, auto = true, watch = true, askRole = true, autoApp = true, autoPub = true;
-        public string lang = "vi", theme = "system", nick = "", appSeen = "", appNote = "", baseRoot = "";
+        public string lang = "vi", theme = "system", nick = "", appSeen = "", appNote = "", baseRoot = "", gemini = "";
         public List<AI> ais = new List<AI>();
         public List<string> seen = new List<string>();
         public List<LogItem> log = new List<LogItem>();
@@ -385,8 +385,7 @@ namespace Edulab
         void Told(AI a, string from, string src)
         {
             if (from == null) Log(false, "{0}: thêm v{1} {2}", a.title, a.ver, src); else Log(false, "{0}: v{1} lên v{2} {3}", a.title, from, a.ver, src);
-            int stale = a.links.Take(1).Count(l => l.ver != a.ver);
-            Tell("ai", a.key, M("{0} đã lên v{1}", a.title, a.ver), stale > 0 ? M("Còn {0} skill Gemini cần dán lại.", stale) : M("File mới đã nằm trong thư mục."));
+            Tell("ai", a.key, M("{0} đã lên v{1}", a.title, a.ver), S.gemini != "" ? M("Chép nội dung mới rồi dán vào Gemini Skills.") : M("File mới đã nằm trong thư mục."));
         }
 
         byte[] Get(string url, ref string tag, out bool same)
@@ -589,21 +588,17 @@ namespace Edulab
         }
 
         // ---------- Liên kết Gemini ----------
-        public void LinkSave(string key, string url)
+        // Một đường dẫn Gemini Skills dùng chung cho mọi AI, mỗi người tự dán của mình.
+        public void GeminiSave(string url)
         {
-            lock (Gate)
-            {
-                AI a = Find(key); url = (url ?? "").Trim(); Uri u;
-                if (url.Length > 0 && !url.Contains("://")) url = "https://" + url;
-                if (!Uri.TryCreate(url, UriKind.Absolute, out u) || (u.Scheme != "https" && u.Scheme != "http")) throw new UserError("Đường dẫn chưa đúng. Hãy sao chép nguyên địa chỉ trên thanh trình duyệt, bắt đầu bằng https://");
-                LinkBox l = a.links.FirstOrDefault(); if (a.links.Count > 1) a.links.RemoveRange(1, a.links.Count - 1);   // mỗi AI chỉ có một trang Gemini Skills
-                if (l == null) { l = new LinkBox { id = Guid.NewGuid().ToString("N").Substring(0, 10) }; a.links.Add(l); }
-                l.name = "Gemini Skills"; l.url = u.AbsoluteUri; Save();
-            }
+            url = (url ?? "").Trim(); Uri u; if (url.Length == 0) { lock (Gate) { S.gemini = ""; Save(); } return; }
+            if (!url.Contains("://")) url = "https://" + url;
+            if (!Uri.TryCreate(url, UriKind.Absolute, out u) || (u.Scheme != "https" && u.Scheme != "http")) throw new UserError("Đường dẫn chưa đúng. Hãy sao chép nguyên địa chỉ trên thanh trình duyệt, bắt đầu bằng https://");
+            lock (Gate) { S.gemini = u.AbsoluteUri; Save(); }
         }
-        public void LinkDelete(string key, string id) { lock (Gate) { Find(key).links.RemoveAll(x => x.id == id); Save(); } }
-        public void LinkDone(string key, string id, bool done) { lock (Gate) { AI a = Find(key); LinkBox l = a.links.First(x => x.id == id); l.ver = done ? a.ver : null; l.opened = false; Save(); } }
-        public string LinkOpen(string key, string id) { lock (Gate) { AI a = Find(key); LinkBox l = a.links.First(x => x.id == id); if (l.ver != a.ver) l.opened = true; Save(); return l.url; } }
+        public string Copied(string key) { lock (Gate) { AI a = Find(key); string t = Current(key); if (t.Length > 0) { a.gver = a.ver; Save(); } return t; } }
+        // Bản cũ lưu đường dẫn theo từng AI: lấy đường dẫn đầu tiên làm đường dẫn chung.
+        public void MoveLinks() { lock (Gate) { if (S.ais.All(a => a.links.Count == 0)) return; foreach (AI a in S.ais.Where(x => x.links.Count > 0)) { if (S.gemini == "") S.gemini = a.links[0].url ?? ""; if (a.gver == null) a.gver = a.links[0].ver; a.links.Clear(); } Save(); } }
         public string Current(string key) { lock (Gate) { AI a = Find(key); return a.ver == null ? "" : TextOf(a, a.ver); } }
         // Xuất một bản sao ra thư mục tải về, giữ đúng tên và số phiên bản.
         public string Export(string key, string ext)

@@ -17,7 +17,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Edulab")]
 [assembly: AssemblyProduct("Edulab")]
-[assembly: AssemblyVersion("0.8.0.0")]
+[assembly: AssemblyVersion("0.8.1.0")]
 
 namespace Edulab
 {
@@ -130,7 +130,7 @@ namespace Edulab
                     {
                         if (G(q, "rev") == e.Rev.ToString()) return new { rev = e.Rev, same = true };
                         return new Raw { s = js.Serialize(new { rev = e.Rev, setup = e.S.setup, root = e.S.root, downloads = e.S.downloads, linked = e.S.source != "", link = Program.Link() == "" ? e.S.source : null, auto = e.S.auto, watch = e.S.watch, startup = sh.Startup,
-                            ais = e.S.ais, log = e.S.log, notes = e.S.notes, pages = e.Pages, tdir = e.S.tdir, pdir = e.S.pdir, template = e.S.template, admin = e.IsAdmin, publisher = e.CanPublish, askRole = e.S.askRole && !Entered, lang = e.S.lang, theme = e.S.theme, nick = e.S.nick, askNext = e.S.askRole, job = e.Job, repo = e.IsAdmin ? e.RepoUrl : "", inboxBad = e.InboxBad, board = e.B, requests = e.Visible, inbox = e.InboxReady, inboxName = e.CanPublish ? e.InboxName : "", adminCode = e.HasAdminCode, remote = e.RemoteState, remoteArgs = e.RemoteArgs, remoteBad = e.RemoteBad, checking = e.Checking, lastCheck = e.LastCheck, app = Engine.AppVer, autoApp = e.S.autoApp, autoPub = e.IsAdmin && e.S.autoPub, appNew = e.AppNew != null && e.AppBlocked != e.AppNew.ver ? e.AppNew.ver : null, museum = e.Mu == null ? null : new { k = view, cover = e.Mu.cover, looks = e.Mu.looks.Count, names = e.Mu.looks.Select(x => x.ch).Distinct() }, defaults = new { root = Program.DefaultRoot(), downloads = Program.Downloads() } }) };
+                            ais = e.S.ais, log = e.S.log, notes = e.S.notes, pages = e.Pages, tdir = e.S.tdir, pdir = e.S.pdir, template = e.S.template, admin = e.IsAdmin, publisher = e.CanPublish, askRole = e.S.askRole && !Entered, lang = e.S.lang, theme = e.S.theme, nick = e.S.nick, gemini = e.S.gemini, askNext = e.S.askRole, job = e.Job, repo = e.IsAdmin ? e.RepoUrl : "", inboxBad = e.InboxBad, board = e.B, requests = e.Visible, inbox = e.InboxReady, inboxName = e.CanPublish ? e.InboxName : "", adminCode = e.HasAdminCode, remote = e.RemoteState, remoteArgs = e.RemoteArgs, remoteBad = e.RemoteBad, checking = e.Checking, lastCheck = e.LastCheck, app = Engine.AppVer, autoApp = e.S.autoApp, autoPub = e.IsAdmin && e.S.autoPub, appNew = e.AppNew != null && e.AppBlocked != e.AppNew.ver ? e.AppNew.ver : null, museum = e.Mu == null ? null : new { k = view, cover = e.Mu.cover, looks = e.Mu.looks.Count, names = e.Mu.looks.Select(x => x.ch).Distinct() }, defaults = new { root = Program.DefaultRoot(), downloads = Program.Downloads() } }) };
                     }
                 case "scan": return new { ais = e.Preview(G(q, "root").Trim().Trim('"')), exists = Directory.Exists(G(q, "root").Trim().Trim('"')) };
                 case "pick": return new { path = sh.Pick(G(q, "title"), G(q, "start")) };
@@ -174,13 +174,11 @@ namespace Edulab
                 case "rollback": e.Rollback(key, G(q, "ver")); return null;
                 case "restore": e.Restore(key); return null;
                 case "changes": return e.Changes(key, G(q, "ver"));
-                case "copy": sh.Copy(e.Current(key)); return null;
+                case "copy": sh.Copy(e.Copied(key)); return null;
                 case "export": sh.Reveal(e.Export(key, G(q, "ext"))); return null;
                 case "folder": sh.Reveal(e.CurrentPath(key)); return null;
-                case "link-save": e.LinkSave(key, G(q, "url")); return null;
-                case "link-delete": e.LinkDelete(key, id); return null;
-                case "link-done": e.LinkDone(key, id, B(q, "done")); return null;
-                case "link-open": { string t = e.Current(key); if (t.Length > 0) sh.Copy(t); sh.Open(e.LinkOpen(key, id)); return null; }
+                case "gemini-save": e.GeminiSave(G(q, "url")); return null;
+                case "gemini-open": if (e.S.gemini == "") throw new UserError("Chưa có đường dẫn Gemini Skills."); sh.Open(e.S.gemini); return null;
             }
             throw new UserError("Lệnh không tồn tại.");
         }
@@ -270,6 +268,8 @@ namespace Edulab
         }
         // Gọi trước khi đọc phần còn lại, lúc file exe chưa bị thay.
         static void UseLink() { if (Link() != "" && eng.S.source == "") eng.S.source = Link(); }
+        // Mở thẳng trong file nén: Windows, WinRAR và 7-Zip chép app ra thư mục tạm rồi xóa đi.
+        public static bool InZip(string p) { string t = Path.GetTempPath().TrimEnd('\\', '/'), d = Path.GetDirectoryName(p); return d.StartsWith(t, StringComparison.OrdinalIgnoreCase) && System.Text.RegularExpressions.Regex.IsMatch(d.Substring(t.Length), @"[\\/](Temp\d*_[^\\/]*|Rar\$[^\\/]*|7z[OE][^\\/]*|[^\\/]*\.(zip|rar|7z)[^\\/]*)([\\/]|$)", System.Text.RegularExpressions.RegexOptions.IgnoreCase); }
         static string Seed() { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "edulab.board.json"); }
         static string Arg(string[] a, string n) { int i = Array.IndexOf(a, n); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
 
@@ -283,7 +283,7 @@ namespace Edulab
             {
                 head = true; exe = Arg(args, "--exe") ?? exe;
                 Directory.CreateDirectory(data); eng = new Engine(data); if (Arg(args, "--raw") != null) { eng.RawBase = Arg(args, "--raw"); eng.ApiBase = eng.RawBase + "/api"; }
-                eng.Notify = delegate(Msg t, Msg b) { File.AppendAllText(Path.Combine(data, "shell.log"), "notify " + L10n.T(eng.S.lang, t) + " | " + L10n.T(eng.S.lang, b) + "\n"); }; UseLink(); eng.LoadBoard(Seed()); eng.LoadPages(); eng.LoadMuseum();
+                eng.Notify = delegate(Msg t, Msg b) { File.AppendAllText(Path.Combine(data, "shell.log"), "notify " + L10n.T(eng.S.lang, t) + " | " + L10n.T(eng.S.lang, b) + "\n"); }; UseLink(); eng.MoveLinks(); eng.LoadBoard(Seed()); eng.LoadPages(); eng.LoadMuseum();
                 srv = new Server(eng, new Recorder(Path.Combine(data, "shell.log")), delegate { kick.Set(); }, int.Parse(Arg(args, "--port") ?? "0"), Arg(args, "--token") ?? Token()); eng.Welcome();
                 Console.WriteLine(srv.Url); Worker(); return 0;
             }
@@ -292,6 +292,7 @@ namespace Edulab
             {
                 if (!first) { show.Set(); return 0; }
                 Application.EnableVisualStyles();
+                if (InZip(Application.ExecutablePath)) { MessageBox.Show(L10n.T(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh" ? "zh" : System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "vi" ? "vi" : "en", Engine.M("Bạn đang mở Edulab ngay trong file nén. Hãy giải nén ra một thư mục trước, rồi mở Edulab.exe ở đó.")), "Edulab", MessageBoxButtons.OK, MessageBoxIcon.Information); return 0; }
                 try { Desk(args.Contains("--tray"), show); }
                 catch (Exception e) { MessageBox.Show("Edulab không khởi động được.\n\n" + e.Message, "Edulab", MessageBoxButtons.OK, MessageBoxIcon.Error); return 1; }
                 GC.KeepAlive(mx);
@@ -302,7 +303,7 @@ namespace Edulab
         static void Desk(bool hidden, EventWaitHandle show)
         {
             var ui = new Form { ShowInTaskbar = false }; IntPtr force = ui.Handle;
-            eng = new Engine(data); if (Arg(args0, "--raw") != null) { eng.RawBase = Arg(args0, "--raw"); eng.ApiBase = eng.RawBase + "/api"; } UseLink(); eng.LoadBoard(Seed()); eng.LoadPages(); eng.LoadMuseum(); bye = delegate { ui.BeginInvoke((Action)Application.Exit); };
+            eng = new Engine(data); if (Arg(args0, "--raw") != null) { eng.RawBase = Arg(args0, "--raw"); eng.ApiBase = eng.RawBase + "/api"; } UseLink(); eng.MoveLinks(); eng.LoadBoard(Seed()); eng.LoadPages(); eng.LoadMuseum(); bye = delegate { ui.BeginInvoke((Action)Application.Exit); };
             // Vừa tự cập nhật lúc cửa sổ đang mở: dùng lại đúng cổng và mã phiên cũ để cửa sổ đó nối tiếp, người dùng không phải mở lại gì.
             bool keep = false; string port = Arg(args0, "--port"), tok = Arg(args0, "--token");
             for (int i = 0; port != null && tok != null && !keep && i < 20; i++) try { srv = new Server(eng, new Desktop(ui), delegate { kick.Set(); }, int.Parse(port), tok); keep = true; } catch (SocketException) { Thread.Sleep(250); }

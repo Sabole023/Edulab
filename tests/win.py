@@ -40,6 +40,8 @@ ok(win() == w0 and listen() == l0 and set(edge()) & set(l0), "cửa sổ cũ cò
 nw = j(T, "may moi"); os.makedirs(nw); pub("--pack", j(R, "dist", "Edulab.exe"), "--out", nw, link=link); q = subprocess.Popen([j(nw, "Edulab.exe"), "--headless", "--data", j(T, "d3"), "--port", "47812", "--token", "t", "--raw", raw, "--exe", j(T, "x.exe")])
 def st(): return json.load(urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:47812/api/state", b"{}", {"X-Key": "t"})))
 ok(until(st, 30), "file exe đã gắn link chạy được"); s = st(); print(s["defaults"]); ok(s["linked"] and not s["setup"] and not s["admin"] and s["link"] is None and "TRAINED" not in s["defaults"]["root"], "sẵn link, thư mục mặc định trung tính"); q.kill()
+# mở thẳng trong file nén thì app nhắc giải nén, không chạy từ thư mục tạm
+zp = j(tempfile.gettempdir(), "Temp1_Edulab.zip", "Edulab"); os.makedirs(zp, exist_ok=True); shutil.copy(j(nw, "Edulab.exe"), zp); q = subprocess.Popen([j(zp, "Edulab.exe")]); ok(until(lambda: ps("(Get-Process Edulab -ErrorAction SilentlyContinue).MainWindowTitle").strip() == "Edulab", 20) and not os.path.exists(j(os.environ["LOCALAPPDATA"], "Edulab", "window", "Default", "zip")), "mở trong file nén thì hiện lời nhắc"); q.kill()
 # bảo tàng trong Edge
 from playwright.sync_api import sync_playwright
 md = j(T, "m"); os.makedirs(md); [open(j(md, f), "wb").write(b"x" + f.encode()) for f in ("a.bin", "t.webp")]; json.dump({"hall": [[c, 0, 1, 0] for c in "ABCD"], "tw": 1, "th": 1, "thumbs": "t.webp", "cover": "t.webp", "looks": [{"ch": c, "name": ["x"] * 3, "file": "a.bin"} for c in "ABCD"], "friends": [], "scenes": []}, open(j(md, "museum.json"), "w")); pub("--museum", md, "--no-push", link=link)
