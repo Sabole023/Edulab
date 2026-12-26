@@ -73,7 +73,7 @@ def until(f, m, s=25, port=None):
 A = lambda s, k="01-ai-agent": next(x for x in s["ais"] if x["key"] == k)
 p = start()
 ok(api("state", tok="sai")["code"] == 403, "từ chối lệnh không có mã phiên")
-pv = api("scan", root=root)["ais"]; ok([(x["raw"], x["ver"]) for x in pv] == [("3.15", "4.5"), ("2.16", "3.6"), ("1.7", "1.7"), ("1.0", "1.0")], "xem trước: 3.15 thành 4.5, 2.16 thành 3.6, 1.7 giữ nguyên, file chưa có số là 1.0")
+pv = api("scan", root=root); ok("ais" in pv, "quét thư mục: " + str(pv)[:300]); pv = pv["ais"]; ok([(x["raw"], x["ver"]) for x in pv] == [("3.15", "4.5"), ("2.16", "3.6"), ("1.7", "1.7"), ("1.0", "1.0")], "xem trước: 3.15 thành 4.5, 2.16 thành 3.6, 1.7 giữ nguyên, file chưa có số là 1.0")
 api("enter", hide=True); base = dict(root=root, downloads=dl, auto=True, watch=True, startup=False)
 ok(api("settings", **base, source="https://github.com/a/b")["error"].startswith("Link GitHub"), "báo lỗi khi link thiếu khóa")
 api("settings", **base, source=""); s = api("state"); a = A(s); t = RD(j(D, a["file"]))
