@@ -307,7 +307,7 @@ namespace Edulab
             if (hit != IntPtr.Zero) { if (IsIconic(hit)) ShowWindow(hit, 9); SetForegroundWindow(hit); return; }
             string br = Browser("msedge.exe") ?? Browser("chrome.exe");
             if (br == null) { Process.Start(new ProcessStartInfo(srv.Url) { UseShellExecute = true }); return; }
-            Process.Start(new ProcessStartInfo(br, "--app=\"" + srv.Url + "\" --user-data-dir=\"" + Path.Combine(data, "window") + "\" --window-size=1120,800 --no-first-run --no-default-browser-check") { UseShellExecute = false });
+            Process.Start(new ProcessStartInfo(br, "--app=\"" + srv.Url + "\" --user-data-dir=\"" + Path.Combine(data, "window") + "\" --window-size=1120,800 --no-first-run --no-default-browser-check --disable-features=Translate,msEdgeTranslate") { UseShellExecute = false });
         }
         static string Browser(string exe)
         {

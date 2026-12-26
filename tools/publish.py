@@ -94,7 +94,7 @@ def template(v, a):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--link", default=os.environ.get("EDULAB_LINK")); ap.add_argument("--file"); ap.add_argument("--note", default="")
-    ap.add_argument("--size", choices=["auto", "nho", "lon"], default="auto"); ap.add_argument("--out", help="thư mục lưu file đã đánh số")
+    ap.add_argument("--title", help="tên thư mục hiển thị trong app, ví dụ: 01 AI Agent"); ap.add_argument("--size", choices=["auto", "nho", "lon"], default="auto"); ap.add_argument("--out", help="thư mục lưu file đã đánh số")
     ap.add_argument("--guides", metavar="FILE.json", help="cập nhật phần giới thiệu các AI"); ap.add_argument("--template", metavar="THU_MUC"); ap.add_argument("--newkey", metavar="CHU/REPO"); ap.add_argument("--list", action="store_true"); ap.add_argument("--no-push", action="store_true")
     a = ap.parse_args()
     if a.newkey:
@@ -132,7 +132,7 @@ def main():
         ai = {"num": num, "key": key, "versions": []}; idx["ais"].append(ai); new = ver(raw); text = stamp(text, raw, vs(new))
     d = (desc or slug(a.note))[:110].strip("-_ "); out = f"{prefix}-v{vs(new)}" + (f"-{d}" if d else "") + "." + ext
     bid = secrets.token_hex(12); note = a.note or (desc.replace("-", " ").capitalize())
-    ai["num"] = num
+    ai["num"] = num; ai["title"] = a.title or ai.get("title")
     ai["versions"].append({"v": vs(new), "file": out, "blob": bid, "sha": hashlib.sha256(text.encode()).hexdigest(), "note": note,
         "date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "kind": kind, "add": add, "rem": rem, "words": len(text.split())})
     os.makedirs(DATA, exist_ok=True)
