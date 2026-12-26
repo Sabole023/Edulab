@@ -51,9 +51,10 @@ class H(http.server.SimpleHTTPRequestHandler):
             gi("reset", "-q", "--hard", b["sha"]); return s.out(200, {})
 srvh = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=j(T, "www"))); threading.Thread(target=srvh.serve_forever, daemon=True).start()
 exe = [j(R, "dist/Edulab.exe")] if os.name == "nt" else ["mono", "--debug", j(R, "dist/Edulab.exe")]
-def start(data="data", port=None, more=()):
+def start(data="data", port=None, more=(), wait=True):
     if not more: open(j(T, data + ".exe"), "wb").write(b"MZ"); more = ["--exe", j(T, data + ".exe")]
     p = subprocess.Popen(exe + ["--headless", "--data", j(T, data), "--port", str(port or PORT), "--token", "t", "--raw", f"http://127.0.0.1:{srvh.server_port}", *more], stdout=open(j(T, "app.log"), "a"), stderr=subprocess.STDOUT); procs.append(p)
+    if not wait: return p
     for _ in range(80):
         try: api("state", port=port); return p
         except OSError: time.sleep(.25)
@@ -174,7 +175,7 @@ def rel(v):
 fx = j(T, "Edu lab.exe"); open(fx, "wb").write(b"MZcu"); q = [x for x in procs if "data2" in " ".join(map(str, x.args))][-1]; q.terminate(); q.wait(); open(j(T, "data2", "window.open"), "w").close(); q = start("data2", P2, ["--exe", fx]); rel("0.4")
 api("check", port=P2); time.sleep(3); ok(not api("state", port=P2)["appNew"], "không hạ xuống bản app cũ hơn"); x9 = rel("9.8"); api("check", port=P2); until(lambda s: s["appNew"] == "9.8", "thấy app mới", port=P2); time.sleep(5)
 ok(open(fx, "rb").read() == b"MZcu" and q.poll() is None, "cửa sổ đang mở thì không tự thay"); api("app-update", port=P2); q.wait(20); ok(open(fx, "rb").read() == x9 and open(fx + ".old", "rb").read() == b"MZcu" and "restart" in RD(j(T, "data2", "shell.log")), "bấm khởi động lại thì thay đúng bản mới")
-x9 = rel("9.9"); os.remove(j(T, "data2", "window.open")); q = start("data2", P2, ["--exe", fx]); api("check", port=P2); q.wait(30); ok(open(fx, "rb").read() == x9 and "restart --tray" in RD(j(T, "data2", "shell.log")), "cửa sổ đóng thì tự thay, không cần hỏi")
+x9 = rel("9.9"); os.remove(j(T, "data2", "window.open")); q = start("data2", P2, ["--exe", fx], False); q.wait(40); ok(open(fx, "rb").read() == x9 and "restart --tray" in RD(j(T, "data2", "shell.log")), "cửa sổ đóng thì tự thay, không cần hỏi")
 q = start("data2", P2, ["--exe", j(T, "khong", "co.exe")]); api("check", port=P2); until(lambda s: any("Chưa cập nhật được Edulab" in l["text"] for l in s["log"]) and not s["appNew"], "không thay được thì báo lý do và chạy tiếp", port=P2)
 print(n, "kiểm tra đạt")
 if keep: rel_ = [os.remove(j(repo, "data", "app.bin"))]; print("PORT", PORT, P2, link, repo, flush=True); time.sleep(3600)
