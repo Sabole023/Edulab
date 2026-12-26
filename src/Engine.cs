@@ -168,6 +168,9 @@ namespace Edulab
             return a.folder;
         }
 
+        // Đưa đường dẫn về một dạng duy nhất: bỏ dấu \ ở cuối và tên rút gọn kiểu PHUEDU~1.
+        static string Full(string p) { p = Path.GetFullPath(p); return p.Length > 3 ? p.TrimEnd('\\', '/') : p; }
+        static bool SameDir(string a, string b) { return string.Equals(Full(a), Full(b), StringComparison.OrdinalIgnoreCase); }
         public void Setup(string root, string downloads, string source, string tdir, bool auto, bool watch)
         {
             lock (Gate)
@@ -178,6 +181,7 @@ namespace Edulab
                 if (source.Length > 0 && Vault.Parse(source) == null) throw new UserError("Link GitHub cần có dạng https://github.com/tên/repo#khóa. Hãy dán đủ cả phần sau dấu #.");
                 if (tdir.Length == 0) tdir = Path.Combine(Path.GetDirectoryName(root) ?? root, "Template");
                 if (!Path.IsPathRooted(tdir) || Inside(root, tdir) || Inside(tdir, root)) throw new UserError("Thư mục Template phải là đường dẫn đầy đủ và tách riêng với thư mục AI.");
+                root = Full(root); tdir = Full(tdir);
                 try { Directory.CreateDirectory(root); } catch (Exception e) { throw new UserError("Không mở được thư mục AI: {0}", e.Message); }
                 bool moved = S.root != root;
                 S.root = root; S.downloads = downloads; S.auto = auto; S.watch = watch; if (S.tdir != tdir) { S.tdir = tdir; S.template = null; tcache = null; tag2 = null; }
@@ -202,7 +206,7 @@ namespace Edulab
             {
                 NameInfo i = Names.Parse(o);
                 if (a.history.All(h => h.ver != i.Raw)) a.history.Add(new Hist { ver = i.Raw, file = Path.GetFileName(o), note = Names.Note(i.Desc), date = Iso(o), src = "folder", local = true });
-                if (Path.GetDirectoryName(o) == a.folder) Archive(a, o, "");
+                if (SameDir(Path.GetDirectoryName(o), a.folder)) Archive(a, o, "");
             }
             if (name != Path.GetFileName(f) || t != raw)
             {

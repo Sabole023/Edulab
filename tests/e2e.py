@@ -6,7 +6,8 @@ n = 0; procs = []; atexit.register(lambda: [q.kill() for q in procs])
 with socket.socket() as _s: _s.bind(("127.0.0.1", 0)); PORT = _s.getsockname()[1]
 def ok(c, m):
     global n
-    if not c: print("FAIL", m); print(open(j(T, "app.log")).read()[-1500:]); sys.exit(1)
+    if not c:
+        print("FAIL", m); print(open(j(T, "app.log")).read()[-800:]); print([j(d, f) for d, _, fs in os.walk(j(T, "Tên Việt")) for f in fs][:40]); sys.exit(1)
     n += 1; print("ok  ", m)
 root, dl = j(T, "Tên Việt", "AI Trained"), j(T, "Tên Việt"); D = j(root, "01 AI Agent")
 body = "# ROLE\nThese instructions are version {v}.\nTheo hướng dẫn v{v}. Ví dụ v3.1 và 13.15 không đổi.\n" + "\n".join(f"Rule {i}: keep the scene number {i} exactly as the script says, with no change." for i in range(400)) + "\n"
