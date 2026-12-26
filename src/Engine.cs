@@ -568,23 +568,32 @@ namespace Edulab
         {
             lock (Gate) { AI a = Find(key); if (!File.Exists(BaseFile(a))) throw new UserError("App không còn bản lưu của file này."); string p = Path.Combine(a.folder, a.file); if (File.Exists(p)) Archive(a, p, " (sửa tay)"); Txt.Write(Path.Combine(a.folder, a.file), Txt.Read(BaseFile(a))); a.problem = null; Log(false, "{0}: khôi phục file v{1}", a.title, a.ver); Save(); }
         }
+        // Bản cũ không còn trên máy thì lấy từ kho chung, tải một lần rồi giữ lại.
+        string OldText(string fam, string ver)
+        {
+            RemoteIndex x = cached; Vault v = Vault.Parse(S.source); if (x == null || v == null) return null;
+            RemoteAI r = x.ais.FirstOrDefault(y => y.key == fam); RemoteVer w = r == null ? null : r.versions.FirstOrDefault(y => y.v == ver); if (w == null || !Regex.IsMatch(w.blob ?? "", "^[0-9a-f]{24}$")) return null;
+            string f = Path.Combine(CacheDir, "v-" + w.blob + ".txt"); if (File.Exists(f)) { string c = Txt.Read(f); if (Txt.Sha(c) == w.sha) return c; }
+            string e = null; bool same; byte[] raw = Get(RawBase + "/" + v.Owner + "/" + v.Repo + "/HEAD/data/" + w.blob + ".bin", ref e, out same); if (raw == null) return null;
+            string t = v.Open(w.blob, raw); if (Txt.Sha(t) != w.sha) return null; Directory.CreateDirectory(CacheDir); Txt.Write(f, t); return t;
+        }
+        // So một phiên bản với bản liền trước nó còn đọc được: có thêm gì, bỏ gì.
         public object Changes(string key, string ver)
         {
+            AI a; List<string> hs; string fam, now = null, old = null, from = null, to = "v" + ver;
             lock (Gate)
             {
-                AI a = Find(key); string old, now, from, to;
-                if (ver == "edit") { from = "v" + a.ver; to = "bản bạn đang sửa"; old = Txt.Read(BaseFile(a)); now = Txt.Read(Path.Combine(a.folder, a.file)); }
-                else
-                {
-                    int i = a.history.FindIndex(h => h.ver == ver); now = i < 0 ? null : TextOf(a, ver); old = null; from = null; to = "v" + ver;
-                    if (now == null) throw new UserError("Máy bạn không có file của v{0}.", ver);
-                    while (--i >= 0 && old == null) { old = TextOf(a, a.history[i].ver); from = a.history[i].ver; }
-                    if (old == null) throw new UserError("Không có bản nào trước v{0} trên máy để so sánh.", ver);
-                    old = Names.Stamp(old, from, Ver.Parse(ver)); now = Names.Stamp(now, ver, Ver.Parse(ver)); from = "v" + from;
-                }
-                Edit e = Diff.Compare(old, now);
-                return new { from = from, to = to, add = e.Added, rem = e.Removed, hunks = e.Hunks.Take(200).Select(h => new { line = h.Line, del = h.Del, add = h.Add }).ToList() };
+                a = Find(key); fam = a.fam; hs = a.history.Select(h => h.ver).ToList();
+                if (ver == "edit") { from = "v" + a.ver; to = "bản bạn đang sửa"; old = Txt.Read(BaseFile(a)); now = Txt.Read(Path.Combine(a.folder, a.file)); } else now = TextOf(a, ver);
             }
+            if (ver != "edit")
+            {
+                int i = hs.IndexOf(ver); if (i < 0 || (now == null && (now = OldText(fam, ver)) == null)) throw new UserError("Chưa lấy được nội dung của v{0}.", ver);
+                while (--i >= 0 && old == null) { from = hs[i]; lock (Gate) old = TextOf(a, from); if (old == null) old = OldText(fam, from); }
+                if (old == null) return new { first = true, from = "", to = to, add = 0, rem = 0, hunks = new object[0] };
+                old = Names.Stamp(old, from, Ver.Parse(ver)); now = Names.Stamp(now, ver, Ver.Parse(ver)); from = "v" + from;
+            }
+            Edit d = Diff.Compare(old, now); return new { first = false, from = from, to = to, add = d.Added, rem = d.Removed, hunks = d.Hunks.Take(400).Select(h => (object)new { line = h.Line, del = h.Del, add = h.Add }).ToArray() };
         }
 
         // ---------- Liên kết Gemini ----------

@@ -132,7 +132,6 @@ Bối cảnh	Setting	场景
 Chào mừng đến với Edulab	Welcome to Edulab	欢迎使用 Edulab
 Chép mã	Copy code	复制代码
 Chép nội dung	Copy prompt	复制内容
-Chép toàn bộ prompt của AI này để dán vào Gemini.	Copies this AI's full prompt so you can paste it into Gemini.	复制该 AI 的完整提示词，粘贴到 Gemini 即可。
 Chưa chọn thư mục AI. Mở Cài đặt để chọn.	No AI folder chosen. Open Settings to pick one.	尚未选择 AI 文件夹，请在设置中选择。
 Chưa có AI nào	No AIs yet	还没有 AI
 Chưa có link GitHub. Mở Cài đặt để dán link.	No GitHub link yet. Open Settings to paste it.	还没有 GitHub 链接，请在设置中粘贴。
@@ -141,7 +140,6 @@ Chưa có thông báo nào.	No notifications yet.	暂无通知。
 Chưa cập nhật được template, có thể một file đang mở. {0}	The template could not be updated. A file may be open. {0}	模板未能更新，可能有文件正在打开。{0}
 Chỉ admin mới làm được việc này.	Only an admin can do this.	只有管理员才能执行此操作。
 Chọn	Browse	选择
-Chọn file bạn đã sửa. App so với bản cũ rồi đề xuất số phiên bản.	Pick the file you edited. The app compares it with the old version and suggests a number.	选择你修改过的文件，应用会与旧版比较并建议版本号。
 Chọn folder bạn đã chỉnh sửa. App so với bản trên GitHub và chỉ tải lên phần thay đổi.	Pick the folder you edited. The app compares it with GitHub and uploads only what changed.	选择你修改过的文件夹，应用会与 GitHub 比较并只上传更改部分。
 Chọn folder template để đưa lên GitHub. Mọi người dùng Edulab sẽ tự nhận được.	Pick the template folder to put on GitHub. Everyone using Edulab receives it automatically.	选择模板文件夹上传到 GitHub，所有 Edulab 用户都会自动收到。
 Chọn thư mục	Choose a folder	选择文件夹
@@ -163,7 +161,6 @@ Cập nhật lên {0}	Update to {0}	更新到 {0}
 Duyệt	Approve	通过
 Dùng lại bản cũ	Older version reused	沿用旧版本
 Dùng lại bản này	Use this version	使用此版本
-Dùng và phiên bản	Use and versions	使用与版本
 Dạng EDU-XXXXX-XXXXX-XXXXX-XXXXX, do admin chính tạo trong Cài đặt.	Looks like EDU-XXXXX-XXXXX-XXXXX-XXXXX. The main admin creates it in Settings.	格式为 EDU-XXXXX-XXXXX-XXXXX-XXXXX，由主管理员在设置中生成。
 Edulab đã tắt. Hãy mở lại app.	Edulab has closed. Open the app again.	Edulab 已关闭，请重新打开应用。
 Phiên này đã hết. Đóng cửa sổ rồi mở lại Edulab.	This session has ended. Close the window and open Edulab again.	此会话已结束，请关闭窗口后重新打开 Edulab。
@@ -239,7 +236,6 @@ Lịch sử	History	历史
 Lỗi	Bug	错误
 Lỗi khi kiểm tra: {0}	Error while checking: {0}	检查时出错：{0}
 Lời thoại	Dialogue	台词
-Máy bạn không có file của v{0}.	This computer does not have the file for v{0}.	本机没有 v{0} 的文件。
 Máy này chưa có khóa đăng.	This computer has no publishing rights.	本机没有发布权限。
 Máy này đang có quyền admin.	This computer has admin rights.	本机拥有管理员权限。
 Mã admin	Admin code	管理员代码
@@ -412,7 +408,6 @@ từ file bạn nạp	from the file you loaded	来自你载入的文件
 Đóng	Close	关闭
 Đăng lên GitHub	Publish to GitHub	发布到 GitHub
 Đăng tất cả	Publish all	全部发布
-Đăng v{0} lên GitHub	Publish v{0} to GitHub	将 v{0} 发布到 GitHub
 Đường dẫn	Address	网址
 Đường dẫn chưa đúng. Hãy sao chép nguyên địa chỉ trên thanh trình duyệt, bắt đầu bằng https://	The address is not right. Copy it from the browser, starting with https://	网址不正确，请从浏览器地址栏完整复制，以 https:// 开头
 Đường dẫn không hợp lệ.	The path is not valid.	路径无效。
@@ -562,7 +557,6 @@ Xong	Done	完成
 Chép nội dung mới rồi dán vào Gemini Skills.	Copy the new prompt and paste it into Gemini Skills.	复制新内容并粘贴到 Gemini Skills。
 Chưa có đường dẫn Gemini Skills.	No Gemini Skills address yet.	还没有 Gemini Skills 链接。
 Bạn đang mở Edulab ngay trong file nén. Hãy giải nén ra một thư mục trước, rồi mở Edulab.exe ở đó.	You are opening Edulab inside the zip file. Extract it to a folder first, then open Edulab.exe there.	你正在压缩包内打开 Edulab。请先解压到文件夹，再打开其中的 Edulab.exe。
-Bản này chưa chép sang Gemini. Bấm Xuất prompt, chọn Chép nội dung rồi dán vào Gemini Skills.	Not copied to Gemini yet. Click Export prompt, choose Copy content, then paste it into Gemini Skills.	此版本尚未复制到 Gemini。点击“导出提示词”，选择复制内容，然后粘贴到 Gemini Skills。
 Các AI đã được train. Bấm vào một AI để xem nó làm được gì. Chấm xanh là bản chưa chép sang Gemini.	Your trained AIs. Click one to see what it can do. A blue dot means that version is not copied to Gemini yet.	已训练的 AI。点击查看功能。蓝点表示该版本尚未复制到 Gemini。
 Một đường dẫn dùng chung cho tất cả AI. Bấm mở, chọn skill cần cập nhật rồi dán nội dung đã chép.	One address for all AIs. Open it, pick the skill to update, then paste what you copied.	所有 AI 共用一个链接。打开后选择要更新的技能，再粘贴已复制的内容。
 Dán đường dẫn trang skill của bạn một lần, dùng cho tất cả AI.	Paste your skills page address once. It works for every AI.	只需粘贴一次你的技能页面链接，即可用于所有 AI。
@@ -573,3 +567,18 @@ Sửa đường dẫn	Edit address	修改链接
 Dùng chung cho tất cả AI.	Shared by all AIs.	所有 AI 共用。
 Mở trang skill của bạn trên Gemini rồi chép địa chỉ trên thanh trình duyệt.	Open your skills page in Gemini and copy the address from the browser.	在 Gemini 中打开你的技能页面，复制浏览器地址栏中的链接。
 Đã lưu đường dẫn	Address saved	链接已保存
+Bản này chưa chép sang Gemini. Bấm Chép prompt rồi dán vào Gemini Skills.	Not copied to Gemini yet. Click Copy prompt, then paste it into Gemini Skills.	此版本尚未复制到 Gemini。点击“复制提示词”，然后粘贴到 Gemini Skills。
+Chép prompt	Copy prompt	复制提示词
+Công cụ của admin	Admin tools	管理员工具
+{0} phiên bản	{0} versions	{0} 个版本
+Phần bạn vừa sửa, chưa lưu	Your edits, not saved yet	你刚修改的内容，尚未保存
+Đây là bản đầu tiên, chưa có gì để so sánh.	This is the first version, so there is nothing to compare.	这是第一个版本，暂无可比较的内容。
+Xem hết {0} chỗ	Show all {0}	显示全部 {0} 处
+So với {0}	Compared with {0}	与 {0} 比较
+Có thêm	Added	新增
+Đã bỏ	Removed	删除
+Chỉ đổi số phiên bản hoặc cách trình bày.	Only the version number or layout changed.	仅更改了版本号或排版。
+Dùng lại	Restore	恢复
+Máy này chưa có bản cũ nào.	This computer has no old versions yet.	本机还没有旧版本。
+Chưa lấy được nội dung của v{0}.	Couldn't get the content of v{0}.	无法获取 v{0} 的内容。
+Dùng lại một bản cũ	Restore an old version	恢复旧版本
