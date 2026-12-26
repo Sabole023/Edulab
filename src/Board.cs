@@ -183,6 +183,11 @@ namespace Edulab
         }
         // Người dùng thường chỉ thấy bài của mình và bài đã duyệt.
         public List<Request> Visible { get { return IsAdmin ? Requests : Requests.Where(x => x.mine).ToList(); } }
+        // Bài đã duyệt mang theo danh sách file của nó, nên mở được cả khi máy này chưa kịp nhận bài gốc.
+        Request Seen(string id)
+        {
+            lock (Gate) { Request r = Requests.FirstOrDefault(x => x.id == id); if (r != null && CanSee(r)) return r; Plan p = B.upcoming.FirstOrDefault(x => x.req == id); return p == null || p.files.Any(f => !SafePath(f.name) || !Regex.IsMatch(f.blob ?? "", "^[0-9a-f]{24}$")) ? null : new Request { id = id, files = p.files }; }
+        }
         bool CanSee(Request r) { ReqStatus s; return IsAdmin || r.mine || (B.status.TryGetValue(r.id, out s) && (s.s == "approved" || s.s == "added")); }
 
         // ---------- Góp ý ----------
@@ -254,7 +259,7 @@ namespace Edulab
 
         public byte[] AttData(string req, int i, out string name)
         {
-            Request r; lock (Gate) r = Requests.FirstOrDefault(x => x.id == req); if (r == null || !CanSee(r) || i < 0 || i >= r.files.Count) throw new UserError("Không tìm thấy file này.");
+            Request r = Seen(req); if (r == null || i < 0 || i >= r.files.Count) throw new UserError("Không tìm thấy file này.");
             Att f = r.files[i]; name = f.name; string p = Path.Combine(CacheDir, f.blob); if (File.Exists(p)) { byte[] h = File.ReadAllBytes(p); if (Txt.Sha(h) == f.sha) return h; }
             if (r.wait) throw new UserError("Không tìm thấy file này."); Vault v = Need(); InboxConf c = Box(); byte[] d = Call("GET", BoxPath(c) + "/contents/files/" + f.blob + ".bin", null, c.token, true); if (d == null) throw new UserError("Không tìm thấy file này.");
             d = v.OpenBytes(f.blob, d); if (Txt.Sha(d) != f.sha) throw new UserError("File tải về không khớp mã kiểm tra, app sẽ tải lại."); Directory.CreateDirectory(CacheDir); File.WriteAllBytes(p, d); return d;
@@ -262,7 +267,7 @@ namespace Edulab
         // Lưu các file đính kèm ra thư mục tải về để xem. App không tự mở file do người khác gửi.
         public string AttSave(string req)
         {
-            Request r; lock (Gate) r = Requests.FirstOrDefault(x => x.id == req); if (r == null || !CanSee(r) || r.files.Count == 0) throw new UserError("Không tìm thấy file này.");
+            Request r = Seen(req); if (r == null || r.files.Count == 0) throw new UserError("Không tìm thấy file này.");
             string root = Path.Combine(string.IsNullOrEmpty(S.downloads) ? dir : S.downloads, "Edulab"), d = Path.Combine(root, r.id);
             for (int i = 0; i < r.files.Count; i++) { string n; byte[] b = AttData(req, i, out n); string p = Local(d, n); Directory.CreateDirectory(Path.GetDirectoryName(p)); File.WriteAllBytes(p, b); }
             return r.files.Count == 1 ? Local(d, r.files[0].name) : d;
