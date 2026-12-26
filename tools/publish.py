@@ -4,6 +4,8 @@
   python3 tools/publish.py --newkey                       tạo link có khóa cho repo (chỉ làm một lần)
   python3 tools/publish.py --file 01-ai-agent-v3.15-....txt --note "Mô tả ngắn"
   python3 tools/publish.py --template THU_MUC --note "Mô tả ngắn"   đăng lại toàn bộ thư mục template
+  python3 tools/publish.py --museum THU_MUC                đăng dữ liệu bảo tàng (museum.json và các file đi kèm)
+  python3 tools/publish.py --app Edulab.exe --note "..."   phát hành app mới, máy của mọi người tự cập nhật
   python3 tools/publish.py --list
 
 Link đọc từ --link hoặc biến môi trường EDULAB_LINK. Script tự so với bản trước, chọn số phiên bản, đổi số ghi
@@ -91,11 +93,52 @@ def template(v, a):
     if not a.no_push: git("push", "-q")
     print(f"Đã đăng template v{new}: {len(A)} file mới, {len(C)} sửa, {len(D)} bỏ")
 
+def now(): return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+def commit(a):
+    git("add", "-A", "data"); git("commit", "-q", "-m", "Cập nhật dữ liệu")
+    if not a.no_push: git("push", "-q")
+
+def museum(v, a):
+    """THU_MUC có museum.json và các file nó nhắc tới (khóa "file"); mỗi file thành một blob mã hóa, file không đổi giữ blob cũ."""
+    root = os.path.abspath(a.museum); m = json.load(open(os.path.join(root, "museum.json"), encoding="utf-8")); p = os.path.join(DATA, "museum.bin"); had = {}
+    if os.path.exists(p):
+        o = json.loads(v.open("museum", open(p, "rb").read())); had = {x["sha"]: x["blob"] for x in o["files"]}; m["rev"] = o["rev"] + 1
+    else: m["rev"] = 1
+    m["files"] = []; os.makedirs(os.path.join(DATA, "m"), exist_ok=True); seen = {}
+    def put(name):
+        if name in seen: return seen[name]
+        b = open(os.path.join(root, name), "rb").read(); h = hashlib.sha256(b).hexdigest(); i = had.get(h)
+        if not i or not os.path.exists(os.path.join(DATA, "m", i + ".bin")): i = secrets.token_hex(12); open(os.path.join(DATA, "m", i + ".bin"), "wb").write(v.seal(i, b))
+        seen[name] = i; m["files"].append({"blob": i, "sha": h, "size": len(b)}); return i
+    def walk(x):
+        if isinstance(x, dict):
+            if "file" in x: x["blob"] = put(x.pop("file"))
+            for y in list(x.values()): walk(y)
+        elif isinstance(x, list):
+            for y in x: walk(y)
+    walk({k: m[k] for k in ("looks", "friends", "scenes")}); m["thumbs"] = put(m["thumbs"]); m["cover"] = put(m["cover"])
+    keep = {x["blob"] for x in m["files"]}
+    for f in os.listdir(os.path.join(DATA, "m")):
+        if f[:-4] not in keep: os.remove(os.path.join(DATA, "m", f))
+    open(p, "wb").write(v.seal("museum", json.dumps(m, ensure_ascii=False))); commit(a)
+    print(f"Đã đăng bảo tàng: {len(m['looks'])} trang phục, {len(m['friends'])} nhân vật phụ, {sum(x['size'] for x in m['files']) / 1e6:.1f} MB")
+
+def app(v, a):
+    b = open(a.app, "rb").read(); src = open(os.path.join(ROOT, "src", "Update.cs"), encoding="utf-8").read(); new = re.search(r'AppVer = "([\d.]+)"', src)[1]
+    if b[:2] != b"MZ" or new.encode("utf-16-le") not in b: sys.exit("File này không phải Edulab.exe bản " + new)
+    p = os.path.join(DATA, "app.bin"); o = json.loads(v.open("app", open(p, "rb").read())) if os.path.exists(p) else None
+    if o and ver(o["ver"]) >= ver(new): sys.exit(f"GitHub đang có app {o['ver']}. Hãy tăng AppVer trong src/Update.cs.")
+    os.makedirs(os.path.join(DATA, "a"), exist_ok=True)
+    for f in os.listdir(os.path.join(DATA, "a")): os.remove(os.path.join(DATA, "a", f))
+    i = secrets.token_hex(12); open(os.path.join(DATA, "a", i + ".bin"), "wb").write(v.seal(i, b))
+    open(p, "wb").write(v.seal("app", json.dumps({"ver": new, "blob": i, "sha": hashlib.sha256(b).hexdigest(), "size": len(b), "date": now(), "note": a.note}, ensure_ascii=False))); commit(a)
+    print("Đã đăng app " + new + ". Mọi máy sẽ tự cập nhật.")
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--link", default=os.environ.get("EDULAB_LINK")); ap.add_argument("--file"); ap.add_argument("--note", default="")
     ap.add_argument("--title", help="tên thư mục hiển thị trong app, ví dụ: 01 AI Agent"); ap.add_argument("--size", choices=["auto", "nho", "lon"], default="auto"); ap.add_argument("--out", help="thư mục lưu file đã đánh số")
-    ap.add_argument("--guides", metavar="FILE.json", help="cập nhật phần giới thiệu các AI"); ap.add_argument("--template", metavar="THU_MUC"); ap.add_argument("--newkey", metavar="CHU/REPO"); ap.add_argument("--list", action="store_true"); ap.add_argument("--no-push", action="store_true")
+    ap.add_argument("--guides", metavar="FILE.json", help="cập nhật phần giới thiệu các AI"); ap.add_argument("--template", metavar="THU_MUC"); ap.add_argument("--museum", metavar="THU_MUC"); ap.add_argument("--app", metavar="Edulab.exe"); ap.add_argument("--newkey", metavar="CHU/REPO"); ap.add_argument("--list", action="store_true"); ap.add_argument("--no-push", action="store_true")
     a = ap.parse_args()
     if a.newkey:
         if os.path.exists(os.path.join(DATA, "index.bin")): sys.exit("Repo đã có dữ liệu mã hóa bằng khóa cũ. Tạo khóa mới sẽ làm mất quyền đọc các bản đó.")
@@ -110,6 +153,8 @@ def main():
         if not a.no_push: git("push", "-q")
         print(f"Đã cập nhật giới thiệu {len(b['guides'])} AI"); return
     if a.template: return template(v, a)
+    if a.museum: return museum(v, a)
+    if a.app: return app(v, a)
     if a.list or not a.file:
         for x in idx["ais"]: print(x["num"], x["key"], "v" + x["versions"][-1]["v"], x["versions"][-1]["note"], sep="  ")
         return

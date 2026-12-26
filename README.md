@@ -19,6 +19,12 @@ pip install cryptography
 export EDULAB_LINK='<link có khóa>'      # không ghi link này vào file nào trong repo
 python3 tools/publish.py --file 01-ai-agent-v4.6-mo-ta.txt --note "Mô tả ngắn"
 python3 tools/publish.py --template "duong/dan/folder" --note "Mô tả ngắn"
+python3 tools/publish.py --museum "duong/dan/bao-tang"            # museum.json và các file đi kèm
+python3 tools/publish.py --app dist/Edulab.exe --note "Có gì mới"  # tăng AppVer trong src/Update.cs trước
 ```
 
-App nhận bản mới trong khoảng 5 phút.
+App nhận bản mới trong khoảng 5 phút. Từ 0.5, app cũng tự thay chính nó bằng bản mới khi cửa sổ đang đóng, và máy admin tự đăng phiên bản mới của các AI đã có trên GitHub.
+
+## Bảo tàng
+
+`src/museum.html` và `src/stage.js` chạy trong khung riêng ở `localhost`, tách tiến trình với phần làm việc. Dữ liệu nhân vật nằm trong `data/museum.bin` và `data/m/`, chỉ tải khi có người xem.

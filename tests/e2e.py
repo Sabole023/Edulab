@@ -51,8 +51,9 @@ class H(http.server.SimpleHTTPRequestHandler):
             gi("reset", "-q", "--hard", b["sha"]); return s.out(200, {})
 srvh = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=j(T, "www"))); threading.Thread(target=srvh.serve_forever, daemon=True).start()
 exe = [j(R, "dist/Edulab.exe")] if os.name == "nt" else ["mono", "--debug", j(R, "dist/Edulab.exe")]
-def start(data="data", port=None):
-    p = subprocess.Popen(exe + ["--headless", "--data", j(T, data), "--port", str(port or PORT), "--token", "t", "--raw", f"http://127.0.0.1:{srvh.server_port}"], stdout=open(j(T, "app.log"), "a"), stderr=subprocess.STDOUT); procs.append(p)
+def start(data="data", port=None, more=()):
+    if not more: open(j(T, data + ".exe"), "wb").write(b"MZ"); more = ["--exe", j(T, data + ".exe")]
+    p = subprocess.Popen(exe + ["--headless", "--data", j(T, data), "--port", str(port or PORT), "--token", "t", "--raw", f"http://127.0.0.1:{srvh.server_port}", *more], stdout=open(j(T, "app.log"), "a"), stderr=subprocess.STDOUT); procs.append(p)
     for _ in range(80):
         try: api("state", port=port); return p
         except OSError: time.sleep(.25)
@@ -101,13 +102,13 @@ api("settings", **base, source=link); s = until(lambda s: A(s)["ver"] == "4.7", 
 api("settings", **{**base, "auto": False}, source=link); f = RD(j(T, "w", "01-ai-agent-v4.7-mùa-hè.txt")); W(j(T, "w", "01-ai-agent-v4.7-chỉnh-nhẹ.txt"), f.replace("Summer rule 3:", "Summer rule three:")); r = pub("--file", j(T, "w", "01-ai-agent-v4.7-chỉnh-nhẹ.txt"), "--no-push", EDULAB_LINK=link); ok("v4.7.1 (sửa ít" in r.stdout, "script tự chọn 4.7.1 khi sửa ít")
 api("check"); s = until(lambda s: A(s)["pending"], "tắt tự động: chỉ báo, chưa cài"); ok(A(s)["ver"] == "4.7", "file vẫn là 4.7"); ok(api("install", key="01-ai-agent").get("ok"), "bấm cập nhật"); ok(A(api("state"))["ver"] == "4.7.1", "lên 4.7.1")
 # quay lại, mất file, khởi động lại
-ok(api("admin", code="github_pat_dung").get("ok"), "thành admin bằng khóa GitHub"); ok(api("rollback", key="01-ai-agent", ver="3.14").get("ok") and A(api("state"))["ver"] == "4.4" and "version 4.4." in RD(j(D, A(api("state"))["file"])), "dùng lại bản tên cũ 3.14 thành 4.4"); ok(api("rollback", key="01-ai-agent", ver="4.5").get("ok"), "quay lại 4.5"); ok(RD(j(D, A(api("state"))["file"])) == t, "đúng nội dung 4.5"); api("settings", **base, source=link); time.sleep(6); ok(A(api("state"))["ver"] == "4.5", "không tự nhảy lại bản vừa bỏ")
+api("prefs", autoPub=False); ok(api("admin", code="github_pat_dung").get("ok"), "thành admin bằng khóa GitHub"); ok(api("rollback", key="01-ai-agent", ver="3.14").get("ok") and A(api("state"))["ver"] == "4.4" and "version 4.4." in RD(j(D, A(api("state"))["file"])), "dùng lại bản tên cũ 3.14 thành 4.4"); ok(api("rollback", key="01-ai-agent", ver="4.5").get("ok"), "quay lại 4.5"); ok(RD(j(D, A(api("state"))["file"])) == t, "đúng nội dung 4.5"); api("settings", **base, source=link); time.sleep(6); ok(A(api("state"))["ver"] == "4.5", "không tự nhảy lại bản vừa bỏ")
 os.remove(j(D, A(api("state"))["file"])); until(lambda s: A(s)["problem"], "báo khi file bị xóa"); api("restore", key="01-ai-agent"); until(lambda s: not A(s)["problem"], "khôi phục file")
 p.terminate(); p.wait(); p = start(); s = api("state"); ok(A(s)["ver"] == "4.5" and len(A(s)["links"]) == 1 and s["setup"], "mở lại app vẫn giữ mọi thứ")
 r = pub("--file", j(T, "w", "01-ai-agent-v4.7-chỉnh-nhẹ.txt"), "--size", "lon", "--no-push", EDULAB_LINK=link); ok("giống hệt" in r.stderr, "script không phát hành bản không đổi")
 # đăng AI từ app
 api("admin-leave"); ok("chưa có quyền ghi" in api("admin", code="github_pat_chidoc")["error"] and "hết hạn" in api("admin", code="github_pat_sai")["error"] and "chưa có mã" in api("admin", code="EDU-AAAAA-AAAAA-AAAAA-AAAAA")["error"] and not api("state")["admin"], "từ chối khóa sai, khóa chỉ đọc và mã bịa")
-ok(api("admin", code="github_pat_dung").get("ok") and b"_dung" not in open(j(T, "data", "publisher.bin"), "rb").read(), "nhận quyền admin, khóa lưu ở dạng mã hóa")
+api("prefs", autoPub=False); ok(api("admin", code="github_pat_dung").get("ok") and b"_dung" not in open(j(T, "data", "publisher.bin"), "rb").read(), "nhận quyền admin, khóa lưu ở dạng mã hóa")
 code = api("admin-code")["code"]; ok(re.match(r"EDU(-[A-Z2-9]{5}){4}$", code), "tạo mã admin")
 H.conflict = 1; r = api("publish-ai"); s = api("state"); ok(r.get("n") == 3 and A(s, "02-ai-generate")["lastRemote"] == "3.6" and H.conflict == 0, "đăng các AI chưa có trên GitHub, tự làm lại khi có người đăng cùng lúc: " + str(r))
 ok("02  ai-generate  v3.6" in pub("--list", EDULAB_LINK=link).stdout, "script đọc được bản do app đăng")
@@ -149,6 +150,32 @@ api("read", port=P2); ok(all(x["read"] for x in api("state", port=P2)["notes"]),
 api("plan-save", title="Quy tắc mùa hè", text="", state="doing", ais=["ai-agent"]); api("prefs", lang="en", theme="dark"); s = api("state"); ok(s["board"]["upcoming"][0]["state"] == "doing" and s["lang"] == "en" and s["theme"] == "dark", "thêm thay đổi sắp tới, đổi ngôn ngữ và giao diện"); api("prefs", lang="vi", theme="light")
 import importlib.util as iu; sp = iu.spec_from_file_location("p", j(R, "tools/publish.py")); m = iu.module_from_spec(sp); sp.loader.exec_module(m)
 ok([m.vs(m.norm(*x)) for x in ((2, 10, 0), (3, 0, 1), (2, 9, 10), (3, 15, 0))] == ["3.0", "3.0.1", "3.0", "4.5"], "2.9 lên 3.0, 3.0.1, 2.9.9 lên 3.0")
+# tự đăng lên GitHub
+s = api("state"); a0 = A(s); loc = [x["key"] for x in s["ais"] if x["ver"] and not x["lastRemote"]]; cur = max(m.ver(a0["ver"]), m.ver(a0["lastRemote"])); nv = m.vs(m.norm(cur[0], cur[1] + 1, 0)); W(j(root, "05 Riêng", "05-ai-rieng-v1.0.txt"), "riêng tư")
+api("prefs", autoPub=True); W(j(dl, f"01-ai-agent-v{nv}-tự đăng.txt"), body.format(v=nv) + "thêm\n" * 30)
+s = until(lambda s: A(s)["ver"] == nv and A(s)["lastRemote"] == nv, "bản mới trong Downloads tự cài và tự lên GitHub"); ok(f"01  ai-agent  v{nv}" in pub("--list", EDULAB_LINK=link).stdout, "GitHub có bản tự đăng"); ok(s["notes"][0]["title"].endswith("đã lên GitHub"), "có thông báo đã tự đăng")
+time.sleep(5); ok(all(not x["lastRemote"] for x in api("state")["ais"] if x["key"] in loc) and b"rieng" not in pub("--list", EDULAB_LINK=link).stdout.encode(), "AI chưa từng đăng thì không tự đưa lên")
+# bảo tàng
+md = j(T, "mus"); os.makedirs(md); [open(j(md, f), "wb").write(x) for f, x in (("a.bin", BIN), ("b.webp", b"hinh"), ("t.webp", b"thumb"))]
+W(j(md, "museum.json"), json.dumps({"tw": 1, "th": 1, "thumbs": "t.webp", "cover": "t.webp", "looks": [{"ch": "Leo", "name": ["Thường ngày", "Everyday", "日常"], "file": "a.bin"}], "friends": [{"name": ["Tom"] * 3, "file": "b.webp", "small": {"file": "t.webp"}}], "scenes": []}))
+r = pub("--museum", md, "--no-push", EDULAB_LINK=link); ok("1 trang phục" in r.stdout, "đăng bảo tàng: " + r.stdout + r.stderr[-300:]); ok(BIN not in gi("show", "HEAD:" + gi("ls-tree", "-r", "--name-only", "HEAD", "data/m").decode().split()[0]), "hình trên GitHub đã mã hóa")
+api("check", port=P2); s = until(lambda s: s["museum"], "máy người dùng thấy bảo tàng", port=P2); vk = s["museum"]["k"]
+def web(path, key="", host="localhost", port=P2):
+    try:
+        r = urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port}{path}", headers={"X-Key": key, "Host": f"{host}:{port}"})); return r.status, r.read(), r.headers
+    except urllib.error.HTTPError as e: return e.code, e.read(), e.headers
+ix = json.loads(web("/m/index", vk)[1]); ok(web("/m/" + ix["looks"][0]["blob"], vk)[1] == BIN and os.path.exists(j(T, "data2", "museum", ix["looks"][0]["blob"] + ".bin")), "tải hình khi xem và giữ lại trên máy")
+c, b, hd = web("/museum?k=" + vk); ok(c == 200 and b"class" in b and f"frame-ancestors http://127.0.0.1:{P2}" in hd["Content-Security-Policy"], "trang bảo tàng mở ở tên miền riêng")
+ok([web("/m/index", "sai")[0], web("/museum?k=sai")[0], web("/api/state", vk, "127.0.0.1")[0], web("/api/state", "t", "localhost")[0], web("/m/index", vk, "evil.com")[0], web("/m/../state.json", vk)[0]] == [403, 403, 403, 403, 403, 404], "mã của bảo tàng không mở được phần làm việc")
+# app tự cập nhật
+def rel(v):
+    os.makedirs(j(repo, "src"), exist_ok=True); W(j(repo, "src", "Update.cs"), f'const string AppVer = "{v}";'); x = b"MZ" + v.encode("utf-16-le") + os.urandom(3000); open(j(T, "new.exe"), "wb").write(x)
+    r = pub("--app", j(T, "new.exe"), "--note", "thử", "--no-push", EDULAB_LINK=link); ok("Đã đăng app " + v in r.stdout, f"đăng app {v}: " + r.stdout + r.stderr[-300:]); return x
+fx = j(T, "Edu lab.exe"); open(fx, "wb").write(b"MZcu"); q = [x for x in procs if "data2" in " ".join(map(str, x.args))][-1]; q.terminate(); q.wait(); open(j(T, "data2", "window.open"), "w").close(); q = start("data2", P2, ["--exe", fx]); rel("0.4")
+api("check", port=P2); time.sleep(3); ok(not api("state", port=P2)["appNew"], "không hạ xuống bản app cũ hơn"); x9 = rel("9.8"); api("check", port=P2); until(lambda s: s["appNew"] == "9.8", "thấy app mới", port=P2); time.sleep(5)
+ok(open(fx, "rb").read() == b"MZcu" and q.poll() is None, "cửa sổ đang mở thì không tự thay"); api("app-update", port=P2); q.wait(20); ok(open(fx, "rb").read() == x9 and open(fx + ".old", "rb").read() == b"MZcu" and "restart" in RD(j(T, "data2", "shell.log")), "bấm khởi động lại thì thay đúng bản mới")
+x9 = rel("9.9"); os.remove(j(T, "data2", "window.open")); q = start("data2", P2, ["--exe", fx]); api("check", port=P2); q.wait(30); ok(open(fx, "rb").read() == x9 and "restart --tray" in RD(j(T, "data2", "shell.log")), "cửa sổ đóng thì tự thay, không cần hỏi")
+q = start("data2", P2, ["--exe", j(T, "khong", "co.exe")]); api("check", port=P2); until(lambda s: any("Chưa cập nhật được Edulab" in l["text"] for l in s["log"]) and not s["appNew"], "không thay được thì báo lý do và chạy tiếp", port=P2)
 print(n, "kiểm tra đạt")
-if keep: print("PORT", PORT, P2, link, repo, flush=True); time.sleep(3600)
+if keep: rel_ = [os.remove(j(repo, "data", "app.bin"))]; print("PORT", PORT, P2, link, repo, flush=True); time.sleep(3600)
 p.terminate(); srvh.shutdown(); shutil.rmtree(T, ignore_errors=True)

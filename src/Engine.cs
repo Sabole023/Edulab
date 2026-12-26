@@ -28,7 +28,7 @@ namespace Edulab
         public int format = 1;
         public string root = "", downloads = "", source = "", tdir = "", pdir = "";
         public Template template;
-        public bool setup, auto = true, watch = true, askRole = true;
+        public bool setup, auto = true, watch = true, askRole = true, autoApp = true, autoPub = true;
         public string lang = "vi", theme = "system", nick = "";
         public List<AI> ais = new List<AI>();
         public List<string> seen = new List<string>();
@@ -185,7 +185,7 @@ namespace Edulab
                 try { Directory.CreateDirectory(root); } catch (Exception e) { throw new UserError("Không mở được thư mục AI: {0}", e.Message); }
                 bool moved = S.root != root;
                 S.root = root; S.downloads = downloads; S.auto = auto; S.watch = watch; if (S.tdir != tdir) { S.tdir = tdir; S.template = null; tcache = null; tag2 = null; }
-                if (S.source != source) { S.source = source; SourceChanged(); etag = null; cached = null; tag2 = null; tcache = null; RemoteState = ""; RemoteBad = false; foreach (AI a in S.ais) { a.lastRemote = null; a.pubSha = null; a.pending = null; } }
+                if (S.source != source) { S.source = source; SourceChanged(); etag = null; cached = null; tag2 = null; tcache = null; tag5 = null; tag6 = null; rel = null; Mu = null; RemoteState = ""; RemoteBad = false; foreach (AI a in S.ais) { a.lastRemote = null; a.pubSha = null; a.pending = null; } }
                 if (moved) foreach (AI a in S.ais) a.folder = null;
                 foreach (Group g in Scan(root)) Adopt(g);
                 S.setup = true; Save();
@@ -396,13 +396,13 @@ namespace Edulab
                     }
                     Pull(v, b, r, last, n);
                 }
-                CheckTemplate(v, b); CheckBoard(v, b); CheckInbox();
+                CheckTemplate(v, b); CheckBoard(v, b); CheckInbox(); CheckMuseum(v, b); CheckApp(v, b);
                 lock (Gate) { RemoteState = ""; RemoteBad = false; }
             }
             catch (Exception e)
             {
                 UserError ue = e as UserError;
-                lock (Gate) { RemoteState = ue != null || e is InvalidDataException ? e.Message : "Lỗi khi đọc GitHub: {0}"; RemoteArgs = ue != null ? ue.A : new object[] { e.Message }; RemoteBad = true; etag = null; cached = null; tag2 = null; tcache = null; }
+                lock (Gate) { RemoteState = ue != null || e is InvalidDataException ? e.Message : "Lỗi khi đọc GitHub: {0}"; RemoteArgs = ue != null ? ue.A : new object[] { e.Message }; RemoteBad = true; etag = null; cached = null; tag2 = null; tcache = null; tag5 = null; tag6 = null; rel = null; }
             }
             finally { lock (Gate) { Checking = false; LastCheck = Now(); Rev++; } }
         }

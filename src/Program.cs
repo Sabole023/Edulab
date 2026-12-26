@@ -17,7 +17,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Edulab")]
 [assembly: AssemblyProduct("Edulab")]
-[assembly: AssemblyVersion("0.4.0.0")]
+[assembly: AssemblyVersion("0.5.0.0")]
 
 namespace Edulab
 {
@@ -26,7 +26,7 @@ namespace Edulab
     // Máy chủ nhỏ chỉ nghe trên 127.0.0.1; mọi lệnh phải kèm mã ngẫu nhiên của phiên này.
     public class Server
     {
-        readonly TcpListener l; readonly string token; readonly Engine e; readonly IShell sh; readonly Action check;
+        readonly TcpListener l; readonly string token, view = Txt.NewId() + Txt.NewId(); readonly Engine e; readonly IShell sh; readonly Action check;
         readonly JavaScriptSerializer js = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
         public int Port;
         public string Url { get { return "http://127.0.0.1:" + Port + "/?k=" + token; } }
@@ -51,6 +51,8 @@ namespace Edulab
             if (rq.Length < 2 || len < 0 || len > 42000000) return;
             var body = new byte[len]; for (int got = 0; got < len; ) { int n = s.Read(body, got, len - got); if (n <= 0) return; got += n; }
             string host = h.TryGetValue("Host", out v) ? v : "", key = h.TryGetValue("X-Key", out v) ? v : "";
+            // Bảo tàng chạy ở tên miền localhost, khác 127.0.0.1 của app, nên trình duyệt tách nó sang tiến trình riêng. Mã "view" chỉ xem được bảo tàng.
+            if ((host == "localhost:" + Port || host == "127.0.0.1:" + Port) && (rq[1].StartsWith("/museum?") || rq[1].StartsWith("/m/"))) { Museum(s, rq[1], key); return; }
             if (host != "127.0.0.1:" + Port) { Send(s, 403, "text/plain", new byte[0]); return; }
             string[] pq = rq[1].Split(new[] { '?' }, 2);
             if (pq[0] == "/")
@@ -79,11 +81,25 @@ namespace Edulab
             }
             catch (UserError x) { code = 400; r = new { error = x.Message, args = x.A }; }
             catch (Exception x) { code = 500; r = new { error = "Có lỗi: {0}", args = new object[] { x.Message } }; }
-            Send(s, code, "application/json; charset=utf-8", Encoding.UTF8.GetBytes(js.Serialize(r)));
+            Send(s, code, "application/json; charset=utf-8", Encoding.UTF8.GetBytes(r is Raw ? ((Raw)r).s : js.Serialize(r)));
         }
-        static void Send(Stream s, int code, string type, byte[] d)
+        class Raw { public string s; }   // đã ghi thành chữ khi còn giữ khóa, nên dữ liệu không đổi giữa chừng
+        void Museum(Stream s, string url, string key)
         {
-            byte[] h = Encoding.ASCII.GetBytes("HTTP/1.1 " + code + " X\r\nContent-Type: " + type + "\r\nContent-Length: " + d.Length + "\r\nCache-Control: no-store\r\nX-Frame-Options: DENY\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n\r\n");
+            if (url.StartsWith("/museum?"))
+            {
+                if (!url.Contains("k=" + view)) { Send(s, 403, "text/plain", new byte[0]); return; }
+                string pg = Encoding.UTF8.GetString(Res("museum.html")).Replace("/*STAGE*/", Encoding.UTF8.GetString(Res("stage.js"))).Replace("/*I18N*/{}", js.Serialize(L10n.Table));
+                Send(s, 200, "text/html; charset=utf-8", Encoding.UTF8.GetBytes(pg), "Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; frame-ancestors http://127.0.0.1:" + Port); return;
+            }
+            if (key != view && key != token) { Send(s, 403, "text/plain", new byte[0]); return; }
+            try { Send(s, 200, url == "/m/index" ? "application/json; charset=utf-8" : "application/octet-stream", e.MuseumData(url.Substring(3))); }
+            catch (UserError x) { Send(s, 404, "application/json; charset=utf-8", Encoding.UTF8.GetBytes(js.Serialize(new { error = x.Message, args = x.A }))); }
+        }
+        static void Send(Stream s, int code, string type, byte[] d) { Send(s, code, type, d, "X-Frame-Options: DENY"); }
+        static void Send(Stream s, int code, string type, byte[] d, string extra)
+        {
+            byte[] h = Encoding.ASCII.GetBytes("HTTP/1.1 " + code + " X\r\nContent-Type: " + type + "\r\nContent-Length: " + d.Length + "\r\nCache-Control: no-store\r\n" + extra + "\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n\r\n");
             s.Write(h, 0, h.Length); s.Write(d, 0, d.Length); s.Flush();
         }
         static byte[] Res(string n) { using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream(n)) using (var m = new MemoryStream()) { s.CopyTo(m); return m.ToArray(); } }
@@ -108,8 +124,8 @@ namespace Edulab
                     lock (e.Gate)
                     {
                         if (G(q, "rev") == e.Rev.ToString()) return new { rev = e.Rev, same = true };
-                        return new { rev = e.Rev, setup = e.S.setup, root = e.S.root, downloads = e.S.downloads, source = e.S.source, auto = e.S.auto, watch = e.S.watch, startup = sh.Startup,
-                            ais = e.S.ais, log = e.S.log, notes = e.S.notes, pages = e.Pages, tdir = e.S.tdir, pdir = e.S.pdir, template = e.S.template, admin = e.IsAdmin, publisher = e.CanPublish, askRole = e.S.askRole && !Entered, lang = e.S.lang, theme = e.S.theme, nick = e.S.nick, askNext = e.S.askRole, job = e.Job, repo = e.RepoUrl, board = e.B, requests = e.Requests, inbox = e.InboxReady, inboxName = e.CanPublish ? e.InboxName : "", adminCode = e.HasAdminCode, remote = e.RemoteState, remoteArgs = e.RemoteArgs, remoteBad = e.RemoteBad, checking = e.Checking, lastCheck = e.LastCheck, app = "0.4", defaults = new { root = Program.DefaultRoot(), downloads = Program.Downloads(), source = Program.LinkFile() } };
+                        return new Raw { s = js.Serialize(new { rev = e.Rev, setup = e.S.setup, root = e.S.root, downloads = e.S.downloads, source = e.S.source, auto = e.S.auto, watch = e.S.watch, startup = sh.Startup,
+                            ais = e.S.ais, log = e.S.log, notes = e.S.notes, pages = e.Pages, tdir = e.S.tdir, pdir = e.S.pdir, template = e.S.template, admin = e.IsAdmin, publisher = e.CanPublish, askRole = e.S.askRole && !Entered, lang = e.S.lang, theme = e.S.theme, nick = e.S.nick, askNext = e.S.askRole, job = e.Job, repo = e.RepoUrl, board = e.B, requests = e.Requests, inbox = e.InboxReady, inboxName = e.CanPublish ? e.InboxName : "", adminCode = e.HasAdminCode, remote = e.RemoteState, remoteArgs = e.RemoteArgs, remoteBad = e.RemoteBad, checking = e.Checking, lastCheck = e.LastCheck, app = Engine.AppVer, autoApp = e.S.autoApp, autoPub = e.S.autoPub, appNew = e.AppNew != null && e.AppBlocked != e.AppNew.ver ? e.AppNew.ver : null, museum = e.Mu == null ? null : new { k = view, cover = e.Mu.cover, looks = e.Mu.looks.Count, names = e.Mu.looks.Select(x => x.ch).Distinct() }, defaults = new { root = Program.DefaultRoot(), downloads = Program.Downloads(), source = Program.LinkFile() } }) };
                     }
                 case "scan": return new { ais = e.Preview(G(q, "root").Trim().Trim('"')), exists = Directory.Exists(G(q, "root").Trim().Trim('"')) };
                 case "pick": return new { path = sh.Pick(G(q, "title"), G(q, "start")) };
@@ -119,7 +135,8 @@ namespace Edulab
                 case "save-edit": e.SaveEdit(key, G(q, "size")); return null;
                 case "install": e.InstallPending(key); return null;
                 case "enter": lock (e.Gate) { Entered = true; e.S.askRole = !B(q, "hide"); e.Save(); } return null;
-                case "prefs": lock (e.Gate) { if (G(q, "lang") != "") e.S.lang = G(q, "lang"); if (G(q, "theme") != "") e.S.theme = G(q, "theme"); if (q.ContainsKey("askRole")) e.S.askRole = B(q, "askRole"); e.Save(); } return null;
+                case "prefs": lock (e.Gate) { if (G(q, "lang") != "") e.S.lang = G(q, "lang"); if (G(q, "theme") != "") e.S.theme = G(q, "theme"); if (q.ContainsKey("askRole")) e.S.askRole = B(q, "askRole"); if (q.ContainsKey("autoApp")) e.S.autoApp = B(q, "autoApp"); if (q.ContainsKey("autoPub")) e.S.autoPub = B(q, "autoPub"); e.Save(); } return null;
+                case "app-update": if (e.AppNew == null) throw new UserError("Chưa có bản mới của Edulab."); Program.Restart(true); return null;
                 case "admin": e.BecomeAdmin(G(q, "code")); check(); return null;
                 case "admin-leave": e.LeaveAdmin(); return null;
                 case "admin-code": return new { code = e.NewAdminCode() };
@@ -223,6 +240,7 @@ namespace Edulab
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
         [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc p, IntPtr l);
         [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+        [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
         delegate bool EnumProc(IntPtr h, IntPtr l);
         static Server srv; static Engine eng; static string data; static readonly AutoResetEvent kick = new AutoResetEvent(false);
 
@@ -242,10 +260,12 @@ namespace Edulab
         {
             ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;
             data = Arg(args, "--data") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Edulab");
+            args0 = args; string wait = Arg(args, "--wait"); if (wait != null) try { Process.GetProcessById(int.Parse(wait)).WaitForExit(20000); } catch (Exception) { }
             if (args.Contains("--headless"))
             {
+                head = true; exe = Arg(args, "--exe") ?? exe;
                 Directory.CreateDirectory(data); eng = new Engine(data); if (Arg(args, "--raw") != null) { eng.RawBase = Arg(args, "--raw"); eng.ApiBase = eng.RawBase + "/api"; }
-                eng.Notify = delegate(Msg t, Msg b) { File.AppendAllText(Path.Combine(data, "shell.log"), "notify " + L10n.T(eng.S.lang, t) + " | " + L10n.T(eng.S.lang, b) + "\n"); }; eng.LoadBoard(Seed()); eng.LoadPages();
+                eng.Notify = delegate(Msg t, Msg b) { File.AppendAllText(Path.Combine(data, "shell.log"), "notify " + L10n.T(eng.S.lang, t) + " | " + L10n.T(eng.S.lang, b) + "\n"); }; eng.LoadBoard(Seed()); eng.LoadPages(); eng.LoadMuseum();
                 srv = new Server(eng, new Recorder(Path.Combine(data, "shell.log")), delegate { kick.Set(); }, int.Parse(Arg(args, "--port") ?? "0"), Arg(args, "--token") ?? Token());
                 Console.WriteLine(srv.Url); Worker(); return 0;
             }
@@ -264,7 +284,7 @@ namespace Edulab
         static void Desk(bool hidden, EventWaitHandle show)
         {
             var ui = new Form { ShowInTaskbar = false }; IntPtr force = ui.Handle;
-            eng = new Engine(data); eng.LoadBoard(Seed()); eng.LoadPages();
+            eng = new Engine(data); if (Arg(args0, "--raw") != null) { eng.RawBase = Arg(args0, "--raw"); eng.ApiBase = eng.RawBase + "/api"; } eng.LoadBoard(Seed()); eng.LoadPages(); eng.LoadMuseum(); bye = delegate { ui.BeginInvoke((Action)Application.Exit); };
             srv = new Server(eng, new Desktop(ui), delegate { kick.Set(); }, 0, Token());
             Icon ic; try { ic = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception) { ic = SystemIcons.Application; }
             var tray = new NotifyIcon { Icon = ic, Text = "Edulab", Visible = true };
@@ -279,23 +299,38 @@ namespace Edulab
             menu.Opening += delegate { menu.Items[0].Text = L10n.T(eng.S.lang, Engine.M("Mở Edulab")); menu.Items[1].Text = L10n.T(eng.S.lang, Engine.M("Kiểm tra cập nhật")); menu.Items[2].Text = L10n.T(eng.S.lang, Engine.M("Thoát")); };
             var w = new Thread(Worker); w.IsBackground = true; w.Start();
             var a = new Thread((ThreadStart)delegate { while (show.WaitOne()) ui.BeginInvoke((Action)OpenWindow); }); a.IsBackground = true; a.Start();
+            // Chỉ có một Edulab chạy, nên cửa sổ còn lại từ lần trước là cửa sổ đã mất kết nối.
+            for (int i = 0; i < 25 && Window() != IntPtr.Zero; i++) { if (i % 8 == 4) PostMessage(Window(), 0x10, IntPtr.Zero, IntPtr.Zero); Thread.Sleep(150); }
             if (!hidden || !eng.S.setup) OpenWindow();
             Application.Run(); tray.Dispose();
         }
+
+        // Thay bản mới rồi mở lại. Không có cửa sổ nào đang mở thì tự thay; đang mở thì chờ người dùng bấm.
+        static volatile bool ask; static bool swept, head; static readonly DateTime born = DateTime.UtcNow; static string exe = Application.ExecutablePath;
+        public static void Restart(bool now) { ask = true; kick.Set(); }
+        static void Reborn(bool open)
+        {
+            string a = (open ? "" : "--tray ") + "--wait " + Process.GetCurrentProcess().Id;
+            if (head) { File.AppendAllText(Path.Combine(data, "shell.log"), "restart " + a.Split(' ')[0] + "\n"); Environment.Exit(0); }
+            for (int i = 1; i < args0.Length; i++) if (args0[i - 1] == "--data" || args0[i - 1] == "--raw") a += " " + args0[i - 1] + " \"" + args0[i] + "\"";
+            Process.Start(new ProcessStartInfo(exe, a) { UseShellExecute = false }); bye();
+        }
+        static string[] args0 = new string[0]; static Action bye = delegate { Environment.Exit(0); };
+        static bool WindowOpen() { return head ? File.Exists(Path.Combine(data, "window.open")) : Window() != IntPtr.Zero; }
 
         static void Worker()
         {
             DateTime next = DateTime.MinValue;
             while (true)
             {
-                try { eng.CheckLocal(); if (DateTime.UtcNow >= next) { eng.CheckRemote(); next = DateTime.UtcNow.AddMinutes(3); } }
+                try { eng.CheckLocal(); if (DateTime.UtcNow >= next) { eng.CheckRemote(); next = DateTime.UtcNow.AddMinutes(3); } eng.AutoPublish(); if (ask || (eng.AppNew != null && eng.AppBlocked != eng.AppNew.ver && eng.Job == null && !WindowOpen())) { bool o = ask; ask = false; if (eng.SwapApp(exe)) { Reborn(o); return; } } if (!swept && DateTime.UtcNow > born.AddMinutes(1)) { swept = true; Engine.DropOld(exe); } }
                 catch (Exception e) { lock (eng.Gate) { eng.Log(true, "Lỗi khi kiểm tra: {0}", e.Message); eng.Rev++; } }
                 if (kick.WaitOne(4000)) next = DateTime.MinValue;
             }
         }
         static string Token() { var b = new byte[24]; using (var r = RandomNumberGenerator.Create()) r.GetBytes(b); return string.Concat(b.Select(x => x.ToString("x2")).ToArray()); }
 
-        static void OpenWindow()
+        static IntPtr Window()
         {
             IntPtr hit = IntPtr.Zero;
             EnumWindows(delegate(IntPtr h, IntPtr l)
@@ -304,6 +339,11 @@ namespace Edulab
                 if (IsWindowVisible(h) && t.ToString() == "Edulab" && c.ToString().StartsWith("Chrome_WidgetWin")) { hit = h; return false; }
                 return true;
             }, IntPtr.Zero);
+            return hit;
+        }
+        static void OpenWindow()
+        {
+            IntPtr hit = Window();
             if (hit != IntPtr.Zero) { if (IsIconic(hit)) ShowWindow(hit, 9); SetForegroundWindow(hit); return; }
             string br = Browser("msedge.exe") ?? Browser("chrome.exe");
             if (br == null) { Process.Start(new ProcessStartInfo(srv.Url) { UseShellExecute = true }); return; }

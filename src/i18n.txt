@@ -516,3 +516,37 @@ từ file bạn nạp	from the file you loaded	来自你载入的文件
 Ảnh hoặc video	Image or video	图片或视频
 Ẩn danh	Anonymous	匿名
 Ẩn góp ý này	Hide this feedback	隐藏此反馈
+Edu tròn 1 tuổi	Edu turns 1	Edu 一周岁了
+Bảo tàng Edu	Edu museum	Edu 博物馆
+Bảo tàng Edu, 1 năm	Edu museum, 1 year	Edu 博物馆，一周年
+Vào bảo tàng gặp {0} trong {1} trang phục.	Visit the museum and meet {0} in {1} outfits.	走进博物馆，看看 {0} 的 {1} 套造型。
+Nhân vật chính	Main characters	主角
+Bạn bè	Friends	朋友们
+Trang phục {0} trong {1}	Outfit {0} of {1}	第 {0} 套，共 {1} 套
+Chào	Say hi	打招呼
+Nháy mắt	Wink	眨眼
+Vẫy tay	Wave	挥手
+Xin chào, mình là {0}!	Hi, I'm {0}!	你好，我是 {0}！
+Về sảnh	Back to the hall	返回大厅
+Đóng bảo tàng	Close the museum	关闭博物馆
+Đang mở…	Opening…	正在打开…
+Thử lại	Try again	重试
+Không tải được. Hãy thử lại.	Couldn't load. Please try again.	加载失败，请重试。
+Máy này chưa hiển thị được 3D.	This computer can't show 3D yet.	此电脑暂时无法显示 3D。
+Bảo tàng chưa tải xong. Hãy kiểm tra mạng rồi thử lại.	The museum hasn't finished downloading. Check your connection and try again.	博物馆尚未下载完成，请检查网络后重试。
+Không thấy hình này.	This picture wasn't found.	找不到这张图片。
+Khởi động lại để lên {0}	Restart to update to {0}	重启以更新到 {0}
+Bản mới đã tải xong. Đóng cửa sổ thì app cũng tự cập nhật.	The new version is downloaded. It also installs by itself once you close the window.	新版本已下载。关闭窗口后也会自动更新。
+Edulab đang mở lại	Edulab is reopening	Edulab 正在重新打开
+Chưa cập nhật được. Xem lý do trong Nhật ký ở Cài đặt.	Couldn't update. See the reason in the log in Settings.	更新失败，原因请查看设置中的日志。
+Tự cập nhật ứng dụng	Update the app automatically	自动更新应用
+Khi có bản Edulab mới, app tự tải về và thay lúc cửa sổ đang đóng.	When a new Edulab is out, the app downloads it and installs it while the window is closed.	有新版 Edulab 时，应用会自动下载，并在窗口关闭时完成更新。
+Tự đăng lên GitHub	Publish to GitHub automatically	自动发布到 GitHub
+Khi máy này có phiên bản mới của một AI đã có trên GitHub, app đăng luôn để mọi người nhận được. AI hoàn toàn mới thì bạn bấm đăng lần đầu.	When this computer has a new version of an AI already on GitHub, the app publishes it right away for everyone. For a brand-new AI, you publish the first version yourself.	当本机有 GitHub 上已有 AI 的新版本时，应用会立即发布给所有人。全新的 AI 需要你手动发布第一版。
+Edulab: đã cập nhật lên {0}	Edulab: updated to {0}	Edulab：已更新到 {0}
+Chưa cập nhật được Edulab: {0}	Couldn't update Edulab: {0}	Edulab 更新失败：{0}
+{0} v{1} đã lên GitHub	{0} v{1} is on GitHub	{0} v{1} 已发布到 GitHub
+Mọi người sẽ tự nhận được bản này.	Everyone will receive this version automatically.	所有人会自动收到此版本。
+{0}: chưa tự đăng được lên GitHub. {1}	{0}: couldn't publish to GitHub automatically. {1}	{0}：自动发布到 GitHub 失败。{1}
+Chưa có bản mới của Edulab.	There is no new version of Edulab.	Edulab 暂无新版本。
+Khung cảnh	Places	场景
