@@ -68,6 +68,13 @@ namespace Edulab
         void CheckCode() { if (code != null && conf != null && Unbox(code, "role", conf.role) == null && Unbox(code, "admin", conf.admin) == null) { SetCode(null); if (File.Exists(TokenFile)) File.Delete(TokenFile); } }
         // Admin chính nối GitHub một lần, các máy đã nhập mã tự nhận khóa ghi.
         void TakeToken(Vault v) { string t = CanPublish || conf == null ? null : Unbox(code, "admin", conf.admin); if (t == null) return; try { CheckPush("/repos/" + v.Owner + "/" + v.Repo, t); SetToken(t); lock (Gate) Rev++; } catch (UserError) { } }
+        // Cất khóa đăng dưới mã admin để máy khác nhập mã là đăng được. fresh: vừa dán khóa mới thì luôn thay khóa cũ.
+        void ShareToken(bool fresh)
+        {
+            if (code == null || !CanPublish || (!fresh && conf != null && Unbox(code, "admin", conf.admin) != null)) return; string t = Token(), c = code;
+            try { SaveConfig(delegate(Config x) { x.admin = Convert.ToBase64String(CodeVault(c).Seal("admin", Encoding.UTF8.GetBytes(t))); }); }
+            catch (UserError) { if (fresh && File.Exists(TokenFile)) File.Delete(TokenFile); lock (Gate) Rev++; if (fresh) throw; }
+        }
         public void BecomeAdmin(string key)
         {
             key = (key ?? "").Trim(); Vault v = Need(); if (key.Length == 0) throw new UserError("Hãy nhập mã admin.");
@@ -77,15 +84,16 @@ namespace Edulab
                 Func<bool> hit = delegate { return conf != null && (Unbox(c, "role", conf.role) ?? Unbox(c, "admin", conf.admin)) != null; };
                 tag4 = null; try { FetchConfig(v, RawBase + "/" + v.Owner + "/" + v.Repo + "/HEAD/data/"); } catch (UserError) { if (!hit()) throw; }
                 if (!HasAdminCode) throw new UserError("Kho này chưa có mã admin nào."); if (!hit()) throw new UserError("Mã admin không đúng.");
-                SetCode(c); TakeToken(v); lock (Gate) { S.auto = true; Rev++; } return;
+                SetCode(c); TakeToken(v); lock (Gate) { S.auto = true; Rev++; } ShareToken(false); return;
             }
-            CheckPush("/repos/" + v.Owner + "/" + v.Repo, key); SetToken(key); lock (Gate) { S.auto = true; Rev++; }
-            if (code != null) try { SaveConfig(delegate(Config x) { x.admin = Convert.ToBase64String(CodeVault(code).Seal("admin", Encoding.UTF8.GetBytes(key))); }); } catch (UserError x) { lock (Gate) Log(true, "Các máy khác chưa nhận được khóa đăng: {0}", x.Message); }
+            CheckPush("/repos/" + v.Owner + "/" + v.Repo, key); SetToken(key); lock (Gate) { S.auto = true; Rev++; } ShareToken(true);
         }
+        // Thử ghi thật một mẩu dữ liệu rời (không hiện ở đâu trong kho). Hỏi GitHub "có quyền không" là chưa đủ: nó trả lời theo tài khoản, không theo khóa.
         void CheckPush(string R, string token)
         {
-            var r = J("GET", R, null, token); object p;
-            if (!r.TryGetValue("permissions", out p) || !(p is Dictionary<string, object>) || !true.Equals(((Dictionary<string, object>)p)["push"])) throw new UserError("Khóa đăng chưa có quyền ghi vào kho này. Khi tạo khóa, chọn đúng kho và cho Contents quyền Read and write.");
+            J("GET", R, null, token);
+            try { J("POST", R + "/git/blobs", new { content = "ZWR1bGFi", encoding = "base64" }, token); }
+            catch (InvalidOperationException) { throw new UserError("Kho này còn trống. Trên GitHub, thêm một file README cho kho rồi thử lại."); }
         }
         public void LeaveAdmin() { if (File.Exists(TokenFile)) File.Delete(TokenFile); SetCode(null); lock (Gate) Rev++; }
 

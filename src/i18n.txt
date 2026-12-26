@@ -120,7 +120,6 @@ AI đã train	Trained AIs	已训练的 AI
 Admin chưa mở mục góp ý.	The admin has not opened feedback yet.	管理员尚未开启反馈。
 App chạy nền ở khay hệ thống để báo khi có bản mới.	Runs in the system tray and tells you about new versions.	在系统托盘后台运行，有新版本时提醒你。
 App không còn bản lưu của file này.	The app no longer has a saved copy of this file.	应用已没有该文件的备份。
-Bạn là admin. Máy này đăng được lên GitHub.	You are an admin. This computer can publish to GitHub.	你是管理员，本机可以发布到 GitHub。
 Bạn là người dùng.	You are a user.	你是普通用户。
 Bạn muốn	You want to	你想要
 Bạn đang có quyền admin	You now have admin rights	你已获得管理员权限
@@ -200,14 +199,12 @@ Hãy bấm Kiểm tra ngay rồi thử lại.	Check for updates, then try again.
 Hãy hoàn tất phần thiết lập trước.	Finish setup first.	请先完成设置。
 Hãy nhập mã admin.	Enter the admin code.	请输入管理员代码。
 Hãy nhập đường dẫn đầy đủ của thư mục AI.	Enter the full path of the AI folder.	请输入 AI 文件夹的完整路径。
-Hãy đặt tên cho liên kết.	Give the link a name.	请为链接命名。
 Hôm nay	Today	今天
 Hôm qua	Yesterday	昨天
 Hơn một nửa số file cũ không có trong folder này. Hãy chắc rằng bạn chọn đúng folder.	More than half of the old files are missing from this folder. Make sure it is the right one.	此文件夹缺少一半以上的旧文件，请确认选择了正确的文件夹。
 Hỏi vai trò khi khởi động	Ask for role at startup	启动时询问身份
 Hủy	Cancel	取消
 Khi có AI, biểu đồ và cập nhật sẽ hiện ở đây.	Charts and updates appear here once you have an AI.	有了 AI 之后，图表和更新会显示在这里。
-Kho GitHub riêng để nhận góp ý từ mọi người.	A separate GitHub repository that collects feedback.	用于收集所有人反馈的单独 GitHub 仓库。
 Kho góp ý	Feedback repository	反馈仓库
 Kho góp ý phải khác kho chính, vì mọi người dùng đều ghi được vào đó.	The feedback repository must differ from the main one, because every user can write to it.	反馈仓库必须与主仓库不同，因为所有用户都能写入。
 Kho này chưa có mã admin nào.	This repository has no admin code yet.	此仓库还没有管理员代码。
@@ -309,7 +306,6 @@ Thêm file	Add file	添加文件
 Thêm file AI đầu tiên, hoặc kéo file thả vào đây.	Add your first AI file, or drop one here.	添加第一个 AI 文件，或将文件拖放到这里。
 Thêm link	Add link	添加链接
 Thêm link GitHub để nhận template dùng chung.	Add the GitHub link to receive the shared template.	添加 GitHub 链接以接收共用模板。
-Thêm liên kết Gemini	Add a Gemini link	添加 Gemini 链接
 Thêm trang chỉnh sửa skill để mở nhanh mỗi khi có bản mới.	Add the skill's edit page to open it quickly for every new version.	添加技能编辑页面，每次有新版本时即可快速打开。
 Thêm vào Edulab với phiên bản {0}.	Adds it to Edulab as version {0}.	以版本 {0} 添加到 Edulab。
 Thông báo	Notifications	通知
@@ -332,7 +328,6 @@ Trở thành admin	Become an admin	成为管理员
 Tuần này	This week	本周
 Tuần {0}	Week of {0}	{0} 当周
 Tên	Name	名称
-Tên bạn tự đặt để nhận ra trang này.	Any name that helps you recognise the page.	自定义名称，方便识别此页面。
 Tên của bạn	Your name	你的名字
 Tên file chưa có số phiên bản. Hãy bấm Nạp file ở đúng dòng AI cần cập nhật.	The file name has no version number. Open the AI you want to update and load the file there.	文件名没有版本号，请在要更新的 AI 中载入该文件。
 Tên file không dùng được: {0}	This file name cannot be used: {0}	无法使用此文件名：{0}
@@ -483,7 +478,6 @@ Mở hộp nhận	Open inbox	开启收件箱
 Nơi lưu AI trên máy bạn	Where to keep the AIs on this computer	AI 在本机的存放位置
 App tự tải các AI về đây và tự cập nhật khi có bản mới. Mỗi thư mục con là một AI.	The app downloads the AIs here and updates them on its own. Each subfolder is one AI.	应用会把 AI 下载到这里并自动更新。每个子文件夹是一个 AI。
 Có mã thì mới thêm, sửa và đăng được. Người dùng bình thường bỏ qua ô này.	Needed to add, edit and publish. Regular users can skip this.	新增、修改和发布时需要。普通用户可跳过。
-Bạn là admin. Còn một bước: nối GitHub để đăng được cho mọi người.	You are an admin. One step left: connect GitHub to publish for everyone.	你是管理员。还差一步：连接 GitHub 后即可向所有人发布。
 Nối GitHub	Connect GitHub	连接 GitHub
 Mở hộp nhận góp ý	Open feedback inbox	开启反馈收件箱
 Mã mới thay mã cũ. Máy đang dùng mã cũ sẽ mất quyền admin.	A new code replaces the old one. Computers using the old code lose admin rights.	新代码会取代旧代码，使用旧代码的电脑将失去管理员权限。
@@ -497,7 +491,6 @@ Chỉ làm một lần. Máy khác nhập mã admin là đăng được luôn.	Y
 Khóa được Windows mã hóa trên máy này và không hiện lại.	Windows encrypts the token on this computer. It is not shown again.	密钥由 Windows 在本机加密，不会再次显示。
 Khóa GitHub	GitHub token	GitHub 密钥
 Đã nối GitHub	GitHub is connected	已连接 GitHub
-Các máy khác chưa nhận được khóa đăng: {0}	Other computers couldn't receive the publishing token: {0}	其他电脑未能获得发布密钥：{0}
 Xem ảnh lớn	View larger	查看大图
 Hướng dẫn sẽ hiện khi app nhận xong bản cập nhật đầu tiên.	The guide appears once the app gets its first update.	应用收到首次更新后会显示指南。
 AI sẽ tự xuất hiện khi app nhận xong bản cập nhật đầu tiên.	AIs appear once the app gets its first update.	应用收到首次更新后，AI 会自动出现。
@@ -564,3 +557,20 @@ Bài của bạn đã được thêm	Your post was added	你的帖子已采纳
 Bài của bạn đã được duyệt	Your post was approved	你的帖子已通过
 Có bài mới ở Sắp tới	New post in Upcoming	“即将推出”有新帖
 Có bài chờ duyệt	A post needs review	有帖子待审核
+Thêm đường dẫn	Add address	添加链接
+Kho này còn trống. Trên GitHub, thêm một file README cho kho rồi thử lại.	This repository is empty. Add a README file to it on GitHub, then try again.	此仓库为空。请先在 GitHub 上为其添加 README 文件，然后重试。
+Quyền admin	Admin rights	管理员权限
+Sửa AI, duyệt bài và nhận file mới trên máy này.	Edit AIs, review posts and pick up new files on this computer.	在本机修改 AI、审核帖子并识别新文件。
+Đăng cho mọi người	Publish for everyone	向所有人发布
+Bản AI, template và bài bạn duyệt tự tới máy mọi người.	Your AI versions, templates and approved posts reach everyone automatically.	你的 AI 版本、模板和已通过的帖子会自动送达所有人。
+Nối GitHub một lần để những gì bạn làm tới được máy mọi người.	Connect GitHub once so your work reaches everyone.	连接一次 GitHub，你的更改才能送达所有人。
+Nhận bài của mọi người	Receive everyone's posts	接收大家的帖子
+Bài mọi người đăng tự về mục Sắp tới của bạn.	People's posts arrive in your Upcoming on their own.	大家的帖子会自动出现在你的“即将推出”中。
+Tạo một nơi riêng tư để nhận bài và file mọi người gửi.	Set up a private place for the posts and files people send.	创建一个私密空间，用于接收大家发送的帖子和文件。
+Mọi thứ đã sẵn sàng	Everything is ready	一切就绪
+Bạn là admin	You are an admin	你是管理员
+Bạn không cần làm gì thêm.	There is nothing left to do.	你无需再做任何操作。
+Làm nốt các bước còn lại, mỗi bước chỉ một lần.	Finish the remaining steps. You do each one only once.	完成剩余步骤，每步只需操作一次。
+Xong	Done	完成
+Để sau	Later	稍后
+Đã nối GitHub. Máy này đăng được cho mọi người	GitHub is connected. This computer can publish for everyone	已连接 GitHub，本机可向所有人发布

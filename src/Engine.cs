@@ -385,7 +385,7 @@ namespace Edulab
         void Told(AI a, string from, string src)
         {
             if (from == null) Log(false, "{0}: thêm v{1} {2}", a.title, a.ver, src); else Log(false, "{0}: v{1} lên v{2} {3}", a.title, from, a.ver, src);
-            int stale = a.links.Count(l => l.ver != a.ver);
+            int stale = a.links.Take(1).Count(l => l.ver != a.ver);
             Tell("ai", a.key, M("{0} đã lên v{1}", a.title, a.ver), stale > 0 ? M("Còn {0} skill Gemini cần dán lại.", stale) : M("File mới đã nằm trong thư mục."));
         }
 
@@ -589,17 +589,16 @@ namespace Edulab
         }
 
         // ---------- Liên kết Gemini ----------
-        public void LinkSave(string key, string id, string name, string url)
+        public void LinkSave(string key, string url)
         {
             lock (Gate)
             {
-                AI a = Find(key); name = (name ?? "").Trim(); url = (url ?? "").Trim(); Uri u;
-                if (name.Length == 0) throw new UserError("Hãy đặt tên cho liên kết.");
+                AI a = Find(key); url = (url ?? "").Trim(); Uri u;
                 if (url.Length > 0 && !url.Contains("://")) url = "https://" + url;
                 if (!Uri.TryCreate(url, UriKind.Absolute, out u) || (u.Scheme != "https" && u.Scheme != "http")) throw new UserError("Đường dẫn chưa đúng. Hãy sao chép nguyên địa chỉ trên thanh trình duyệt, bắt đầu bằng https://");
-                LinkBox l = a.links.FirstOrDefault(x => x.id == id);
+                LinkBox l = a.links.FirstOrDefault(); if (a.links.Count > 1) a.links.RemoveRange(1, a.links.Count - 1);   // mỗi AI chỉ có một trang Gemini Skills
                 if (l == null) { l = new LinkBox { id = Guid.NewGuid().ToString("N").Substring(0, 10) }; a.links.Add(l); }
-                l.name = name; l.url = u.AbsoluteUri; Save();
+                l.name = "Gemini Skills"; l.url = u.AbsoluteUri; Save();
             }
         }
         public void LinkDelete(string key, string id) { lock (Gate) { Find(key).links.RemoveAll(x => x.id == id); Save(); } }

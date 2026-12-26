@@ -130,7 +130,7 @@ namespace Edulab
                     {
                         if (G(q, "rev") == e.Rev.ToString()) return new { rev = e.Rev, same = true };
                         return new Raw { s = js.Serialize(new { rev = e.Rev, setup = e.S.setup, root = e.S.root, downloads = e.S.downloads, linked = e.S.source != "", link = Program.Link() == "" ? e.S.source : null, auto = e.S.auto, watch = e.S.watch, startup = sh.Startup,
-                            ais = e.S.ais, log = e.S.log, notes = e.S.notes, pages = e.Pages, tdir = e.S.tdir, pdir = e.S.pdir, template = e.S.template, admin = e.IsAdmin, publisher = e.CanPublish, askRole = e.S.askRole && !Entered, lang = e.S.lang, theme = e.S.theme, nick = e.S.nick, askNext = e.S.askRole, job = e.Job, repo = e.IsAdmin ? e.RepoUrl : "", inboxBad = e.InboxBad, board = e.B, requests = e.Visible, inbox = e.InboxReady, inboxName = e.CanPublish ? e.InboxName : "", adminCode = e.HasAdminCode, remote = e.RemoteState, remoteArgs = e.RemoteArgs, remoteBad = e.RemoteBad, checking = e.Checking, lastCheck = e.LastCheck, app = Engine.AppVer, autoApp = e.S.autoApp, autoPub = e.S.autoPub, appNew = e.AppNew != null && e.AppBlocked != e.AppNew.ver ? e.AppNew.ver : null, museum = e.Mu == null ? null : new { k = view, cover = e.Mu.cover, looks = e.Mu.looks.Count, names = e.Mu.looks.Select(x => x.ch).Distinct() }, defaults = new { root = Program.DefaultRoot(), downloads = Program.Downloads() } }) };
+                            ais = e.S.ais, log = e.S.log, notes = e.S.notes, pages = e.Pages, tdir = e.S.tdir, pdir = e.S.pdir, template = e.S.template, admin = e.IsAdmin, publisher = e.CanPublish, askRole = e.S.askRole && !Entered, lang = e.S.lang, theme = e.S.theme, nick = e.S.nick, askNext = e.S.askRole, job = e.Job, repo = e.IsAdmin ? e.RepoUrl : "", inboxBad = e.InboxBad, board = e.B, requests = e.Visible, inbox = e.InboxReady, inboxName = e.CanPublish ? e.InboxName : "", adminCode = e.HasAdminCode, remote = e.RemoteState, remoteArgs = e.RemoteArgs, remoteBad = e.RemoteBad, checking = e.Checking, lastCheck = e.LastCheck, app = Engine.AppVer, autoApp = e.S.autoApp, autoPub = e.IsAdmin && e.S.autoPub, appNew = e.AppNew != null && e.AppBlocked != e.AppNew.ver ? e.AppNew.ver : null, museum = e.Mu == null ? null : new { k = view, cover = e.Mu.cover, looks = e.Mu.looks.Count, names = e.Mu.looks.Select(x => x.ch).Distinct() }, defaults = new { root = Program.DefaultRoot(), downloads = Program.Downloads() } }) };
                     }
                 case "scan": return new { ais = e.Preview(G(q, "root").Trim().Trim('"')), exists = Directory.Exists(G(q, "root").Trim().Trim('"')) };
                 case "pick": return new { path = sh.Pick(G(q, "title"), G(q, "start")) };
@@ -140,7 +140,7 @@ namespace Edulab
                 case "save-edit": e.SaveEdit(key, G(q, "size")); return null;
                 case "install": e.InstallPending(key); return null;
                 case "enter": lock (e.Gate) { Entered = true; e.S.askRole = !B(q, "hide"); e.Save(); } return null;
-                case "prefs": lock (e.Gate) { if (G(q, "lang") != "") e.S.lang = G(q, "lang"); if (G(q, "theme") != "") e.S.theme = G(q, "theme"); if (q.ContainsKey("askRole")) e.S.askRole = B(q, "askRole"); if (q.ContainsKey("autoApp")) e.S.autoApp = B(q, "autoApp"); if (q.ContainsKey("autoPub")) e.S.autoPub = B(q, "autoPub"); e.Save(); } return null;
+                case "prefs": lock (e.Gate) { if (G(q, "lang") != "") e.S.lang = G(q, "lang"); if (G(q, "theme") != "") e.S.theme = G(q, "theme"); if (q.ContainsKey("askRole")) e.S.askRole = B(q, "askRole"); if (q.ContainsKey("autoApp")) e.S.autoApp = B(q, "autoApp"); if (q.ContainsKey("autoPub") && e.IsAdmin) e.S.autoPub = B(q, "autoPub"); e.Save(); } return null;
                 case "app-update": if (e.AppNew == null) throw new UserError("Chưa có bản mới của Edulab."); Program.Restart(true); return null;
                 case "admin": e.BecomeAdmin(G(q, "code")); check(); return null;
                 case "admin-leave": e.LeaveAdmin(); return null;
@@ -177,7 +177,7 @@ namespace Edulab
                 case "copy": sh.Copy(e.Current(key)); return null;
                 case "export": sh.Reveal(e.Export(key, G(q, "ext"))); return null;
                 case "folder": sh.Reveal(e.CurrentPath(key)); return null;
-                case "link-save": e.LinkSave(key, id, G(q, "name"), G(q, "url")); return null;
+                case "link-save": e.LinkSave(key, G(q, "url")); return null;
                 case "link-delete": e.LinkDelete(key, id); return null;
                 case "link-done": e.LinkDone(key, id, B(q, "done")); return null;
                 case "link-open": { string t = e.Current(key); if (t.Length > 0) sh.Copy(t); sh.Open(e.LinkOpen(key, id)); return null; }
