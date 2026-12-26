@@ -17,7 +17,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Edulab")]
 [assembly: AssemblyProduct("Edulab")]
-[assembly: AssemblyVersion("0.7.0.0")]
+[assembly: AssemblyVersion("0.8.0.0")]
 
 namespace Edulab
 {
@@ -130,7 +130,7 @@ namespace Edulab
                     {
                         if (G(q, "rev") == e.Rev.ToString()) return new { rev = e.Rev, same = true };
                         return new Raw { s = js.Serialize(new { rev = e.Rev, setup = e.S.setup, root = e.S.root, downloads = e.S.downloads, linked = e.S.source != "", link = Program.Link() == "" ? e.S.source : null, auto = e.S.auto, watch = e.S.watch, startup = sh.Startup,
-                            ais = e.S.ais, log = e.S.log, notes = e.S.notes, pages = e.Pages, tdir = e.S.tdir, pdir = e.S.pdir, template = e.S.template, admin = e.IsAdmin, publisher = e.CanPublish, askRole = e.S.askRole && !Entered, lang = e.S.lang, theme = e.S.theme, nick = e.S.nick, askNext = e.S.askRole, job = e.Job, repo = e.IsAdmin ? e.RepoUrl : "", inboxBad = e.InboxBad, board = e.B, requests = e.Requests, inbox = e.InboxReady, inboxName = e.CanPublish ? e.InboxName : "", adminCode = e.HasAdminCode, remote = e.RemoteState, remoteArgs = e.RemoteArgs, remoteBad = e.RemoteBad, checking = e.Checking, lastCheck = e.LastCheck, app = Engine.AppVer, autoApp = e.S.autoApp, autoPub = e.S.autoPub, appNew = e.AppNew != null && e.AppBlocked != e.AppNew.ver ? e.AppNew.ver : null, museum = e.Mu == null ? null : new { k = view, cover = e.Mu.cover, looks = e.Mu.looks.Count, names = e.Mu.looks.Select(x => x.ch).Distinct() }, defaults = new { root = Program.DefaultRoot(), downloads = Program.Downloads() } }) };
+                            ais = e.S.ais, log = e.S.log, notes = e.S.notes, pages = e.Pages, tdir = e.S.tdir, pdir = e.S.pdir, template = e.S.template, admin = e.IsAdmin, publisher = e.CanPublish, askRole = e.S.askRole && !Entered, lang = e.S.lang, theme = e.S.theme, nick = e.S.nick, askNext = e.S.askRole, job = e.Job, repo = e.IsAdmin ? e.RepoUrl : "", inboxBad = e.InboxBad, board = e.B, requests = e.Visible, inbox = e.InboxReady, inboxName = e.CanPublish ? e.InboxName : "", adminCode = e.HasAdminCode, remote = e.RemoteState, remoteArgs = e.RemoteArgs, remoteBad = e.RemoteBad, checking = e.Checking, lastCheck = e.LastCheck, app = Engine.AppVer, autoApp = e.S.autoApp, autoPub = e.S.autoPub, appNew = e.AppNew != null && e.AppBlocked != e.AppNew.ver ? e.AppNew.ver : null, museum = e.Mu == null ? null : new { k = view, cover = e.Mu.cover, looks = e.Mu.looks.Count, names = e.Mu.looks.Select(x => x.ch).Distinct() }, defaults = new { root = Program.DefaultRoot(), downloads = Program.Downloads() } }) };
                     }
                 case "scan": return new { ais = e.Preview(G(q, "root").Trim().Trim('"')), exists = Directory.Exists(G(q, "root").Trim().Trim('"')) };
                 case "pick": return new { path = sh.Pick(G(q, "title"), G(q, "start")) };
@@ -146,10 +146,8 @@ namespace Edulab
                 case "admin-leave": e.LeaveAdmin(); return null;
                 case "admin-code": return new { code = e.NewAdminCode() };
                 case "inbox": e.SetInbox(G(q, "repo"), G(q, "token")); check(); return null;
-                case "plan-save": e.PlanSave(id, G(q, "title"), G(q, "text"), G(q, "state"), Ls(q, "ais")); return null;
-                case "plan-delete": e.PlanDelete(id); return null;
                 case "detach": e.Detach(id); return null;
-                case "request": return new { sent = e.SendRequest(G(q, "kind"), G(q, "text"), G(q, "by"), Ls(q, "ais"), Ls(q, "tags"), Atts(q)) };
+                case "post": return new { sent = e.Post(G(q, "title"), G(q, "text"), G(q, "by"), Ls(q, "ais"), Ls(q, "tags"), Atts(q)) };
                 case "request-status": e.RequestStatus(id, G(q, "status")); return null;
                 case "read": e.ReadNotes(id); return null;
                 case "request-save": sh.Reveal(e.AttSave(id)); return null;

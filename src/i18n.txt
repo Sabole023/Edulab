@@ -25,7 +25,6 @@ Danh sách	Bulleted list	无序列表
 Danh sách số	Numbered list	编号列表
 File {0} quá dài cho một trang.	{0} is too long for one page.	{0} 太长，无法放入一页。
 Ghim lên đầu	Pin to top	置顶
-Gửi cho admin góp ý	Send to the admin as feedback	作为反馈发给管理员
 Hãy đưa trang vào thùng rác trước.	Move the page to the trash first.	请先将页面移入回收站。
 Khôi phục	Restore	恢复
 Không có lựa chọn phù hợp.	Nothing matches.	没有匹配项。
@@ -116,17 +115,14 @@ Còn {0} mục nữa trong thư mục.	{0} more items in the folder.	文件夹�
 {0} thư mục	{0} folders	{0} 个文件夹
 1. Tạo một kho riêng tư trên GitHub, tick Add a README file.	1. Create a private GitHub repository and tick Add a README file.	1. 在 GitHub 上创建私有仓库，并勾选 Add a README file。
 2. Tạo một khóa chỉ chọn kho đó, cho Contents quyền Read and write.	2. Create a token for that repository only, with Contents set to Read and write.	2. 创建仅限该仓库的密钥，并将 Contents 设为 Read and write。
-AI liên quan	Related AIs	相关 AI
 AI này chưa có phần giới thiệu.	This AI has no introduction yet.	这个 AI 还没有介绍。
 AI đã train	Trained AIs	已训练的 AI
 Admin chưa mở mục góp ý.	The admin has not opened feedback yet.	管理员尚未开启反馈。
 App chạy nền ở khay hệ thống để báo khi có bản mới.	Runs in the system tray and tells you about new versions.	在系统托盘后台运行，有新版本时提醒你。
 App không còn bản lưu của file này.	The app no longer has a saved copy of this file.	应用已没有该文件的备份。
-App đoán chủ đề từ nội dung bạn viết để admin dễ sắp xếp.	The app guesses topics from what you write so the admin can sort feedback.	应用根据你写的内容推测主题，方便管理员整理。
 Bạn là admin. Máy này đăng được lên GitHub.	You are an admin. This computer can publish to GitHub.	你是管理员，本机可以发布到 GitHub。
 Bạn là người dùng.	You are a user.	你是普通用户。
 Bạn muốn	You want to	你想要
-Bạn muốn AI nào làm tốt hơn? Hãy là người đầu tiên gửi góp ý.	Which AI should do better? Be the first to send feedback.	想让哪个 AI 做得更好？来提交第一条反馈吧。
 Bạn đang có quyền admin	You now have admin rights	你已获得管理员权限
 Bạn đã sửa file này: {0}.	You edited this file: {0}.	你修改了此文件：{0}。
 Bấm sau khi đã dán và lưu trên Gemini.	Click after you have pasted and saved it in Gemini.	在 Gemini 中粘贴并保存后点击。
@@ -134,20 +130,15 @@ Bấm vào một file để mở vị trí của nó trong máy.	Click a file to
 Bắt đầu	Start	开始
 Bỏ	Removed	移除
 Bỏ file này	Remove this file	移除此文件
-Bỏ khỏi Sắp tới	Remove from Upcoming	从“即将推出”中移除
 Bối cảnh	Setting	场景
-Bớt	Remove	删减
-Cho AI nào	For which AI	针对哪个 AI
 Chào mừng đến với Edulab	Welcome to Edulab	欢迎使用 Edulab
 Chép mã	Copy code	复制代码
 Chép nội dung	Copy prompt	复制内容
 Chép toàn bộ prompt của AI này để dán vào Gemini.	Copies this AI's full prompt so you can paste it into Gemini.	复制该 AI 的完整提示词，粘贴到 Gemini 即可。
 Chưa chọn thư mục AI. Mở Cài đặt để chọn.	No AI folder chosen. Open Settings to pick one.	尚未选择 AI 文件夹，请在设置中选择。
 Chưa có AI nào	No AIs yet	还没有 AI
-Chưa có góp ý nào	No feedback yet	还没有反馈
 Chưa có link GitHub. Mở Cài đặt để dán link.	No GitHub link yet. Open Settings to paste it.	还没有 GitHub 链接，请在设置中粘贴。
 Chưa có template	No template yet	还没有模板
-Chưa có thay đổi nào sắp tới	Nothing upcoming yet	暂无即将推出的更改
 Chưa có thông báo nào.	No notifications yet.	暂无通知。
 Chưa cập nhật được template, có thể một file đang mở. {0}	The template could not be updated. A file may be open. {0}	模板未能更新，可能有文件正在打开。{0}
 Chưa dán bản nào	Nothing pasted yet	尚未粘贴任何版本
@@ -158,7 +149,6 @@ Chọn folder bạn đã chỉnh sửa. App so với bản trên GitHub và ch�
 Chọn folder template để đưa lên GitHub. Mọi người dùng Edulab sẽ tự nhận được.	Pick the template folder to put on GitHub. Everyone using Edulab receives it automatically.	选择模板文件夹上传到 GitHub，所有 Edulab 用户都会自动收到。
 Chọn thư mục	Choose a folder	选择文件夹
 Chọn thư mục chứa các file AI để bắt đầu.	Choose the folder that holds your AI files to begin.	选择存放 AI 文件的文件夹即可开始。
-Chọn được nhiều AI cùng lúc.	You can choose several AIs.	可以同时选择多个 AI。
 Chờ duyệt	Pending	待审核
 Cài đặt	Settings	设置
 Các AI đã được train. Bấm vào một AI để xem nó làm được gì.	Your trained AIs. Click one to see what it can do.	已训练好的 AI，点击查看它能做什么。
@@ -201,32 +191,21 @@ GitHub đã có đúng bản này.	GitHub already has this version.	GitHub 上�
 Giới thiệu	About	介绍
 Góc máy	Camera angle	机位
 Góp ý	Feedback	反馈
-Góp ý chờ duyệt	Pending feedback	待审核反馈
-Góp ý của bạn đã được duyệt	Your feedback was approved	你的反馈已通过
-Góp ý của bạn đã được thêm	Your feedback was added	你的反馈已采纳
-Góp ý mới	New feedback	新反馈
-Góp ý theo chủ đề	Feedback by topic	按主题统计的反馈
 Góp ý, file và hình ảnh của mọi người sẽ nằm trong một kho GitHub riêng.	Everyone's feedback, files and images go to a separate GitHub repository.	所有人的反馈、文件和图片都会存放在单独的 GitHub 仓库中。
-Gửi góp ý	Send feedback	提交反馈
 Gửi kèm prompt của bạn, cả folder, hình ảnh hoặc video. Mỗi file tối đa 40 MB.	Attach your prompt, a whole folder, images or videos. Up to 40 MB per file.	可附上你的提示词、整个文件夹、图片或视频，每个文件最大 40 MB。
 Gửi mã này cho người bạn muốn trao quyền admin. Mã chỉ hiện một lần.	Give this code to the person you want as admin. It is shown only once.	把此代码发给你想授予管理员权限的人。代码只显示一次。
-Gửi yêu cầu thêm, sửa hoặc bớt cho các AI. Admin sẽ duyệt và báo lại khi đã thêm.	Ask to add, change or remove something in the AIs. The admin reviews it and you are told when it is added.	向 AI 提出新增、修改或删减的需求。管理员审核后，采纳时会通知你。
 Hiện lại hộp chọn Sử dụng hoặc Admin mỗi lần mở app.	Shows the user or admin choice each time the app opens.	每次打开应用时重新显示用户或管理员选择框。
 Hành động	Action	动作
 Hãy bấm Kiểm tra ngay rồi thử lại.	Check for updates, then try again.	请先检查更新，然后重试。
-Hãy chọn ít nhất một AI.	Choose at least one AI.	请至少选择一个 AI。
 Hãy hoàn tất phần thiết lập trước.	Finish setup first.	请先完成设置。
 Hãy nhập mã admin.	Enter the admin code.	请输入管理员代码。
-Hãy nhập tiêu đề.	Enter a title.	请输入标题。
 Hãy nhập đường dẫn đầy đủ của thư mục AI.	Enter the full path of the AI folder.	请输入 AI 文件夹的完整路径。
-Hãy viết nội dung góp ý.	Write your feedback.	请填写反馈内容。
 Hãy đặt tên cho liên kết.	Give the link a name.	请为链接命名。
 Hôm nay	Today	今天
 Hôm qua	Yesterday	昨天
 Hơn một nửa số file cũ không có trong folder này. Hãy chắc rằng bạn chọn đúng folder.	More than half of the old files are missing from this folder. Make sure it is the right one.	此文件夹缺少一半以上的旧文件，请确认选择了正确的文件夹。
 Hỏi vai trò khi khởi động	Ask for role at startup	启动时询问身份
 Hủy	Cancel	取消
-Khi admin lên kế hoạch, bạn sẽ thấy ở đây.	Plans from the admin will show up here.	管理员制定计划后会显示在这里。
 Khi có AI, biểu đồ và cập nhật sẽ hiện ở đây.	Charts and updates appear here once you have an AI.	有了 AI 之后，图表和更新会显示在这里。
 Kho GitHub riêng để nhận góp ý từ mọi người.	A separate GitHub repository that collects feedback.	用于收集所有人反馈的单独 GitHub 仓库。
 Kho góp ý	Feedback repository	反馈仓库
@@ -242,7 +221,6 @@ Không bắt buộc. Giúp admin biết hỏi lại ai.	Optional. Helps the admi
 Không còn bản nào đang chờ.	Nothing is waiting any more.	没有等待中的版本。
 Không còn file của v{0} trong thư mục {1}.	The file for v{0} is no longer in the {1} folder.	{1} 文件夹中已没有 v{0} 的文件。
 Không có bản nào trước v{0} trên máy để so sánh.	There is no version before v{0} on this computer to compare.	本机没有 v{0} 之前的版本可供比较。
-Không có góp ý nào ở mục này.	No feedback here.	此处没有反馈。
 Không có mô tả	No description	没有说明
 Không hiện lại khi khởi động	Do not show this at startup	启动时不再显示
 Không mở được thư mục AI: {0}	Cannot open the AI folder: {0}	无法打开 AI 文件夹：{0}
@@ -252,7 +230,6 @@ Không thấy thư mục này.	This folder was not found.	找不到此文件夹�
 Không thấy thư mục tải về: {0}	Downloads folder not found: {0}	找不到下载文件夹：{0}
 Không tìm thấy AI này trong app.	This AI is not in the app.	应用中找不到此 AI。
 Không tìm thấy file này.	This file was not found.	找不到此文件。
-Không tìm thấy góp ý này.	This feedback was not found.	找不到此反馈。
 Không đọc được {0}. Hãy đóng file đó rồi thử lại.	Cannot read {0}. Close the file and try again.	无法读取 {0}，请关闭该文件后重试。
 Kiểm tra cập nhật	Check for updates	检查更新
 Kịch bản	Script	剧本
@@ -276,10 +253,8 @@ Mã admin	Admin code	管理员代码
 Mã admin không đúng.	The admin code is wrong.	管理员代码不正确。
 Mã admin mới	New admin code	新的管理员代码
 Mã được Windows mã hóa và chỉ lưu trên máy này.	The code is encrypted by Windows and kept on this computer only.	代码由 Windows 加密，仅保存在本机。
-Mô tả	Description	说明
 Mùa và thời tiết	Season and weather	季节与天气
 Mọi người đang muốn thay đổi điều gì nhiều nhất.	What people most want to change.	大家最想改变的内容。
-Mỗi góp ý tối đa 300 file.	Up to 300 files per feedback.	每条反馈最多 300 个文件。
 Mới	New	新增
 Mở	Open	打开
 Mở Edulab	Open Edulab	打开 Edulab
@@ -289,14 +264,12 @@ Mở trang chỉnh sửa skill trên Gemini rồi chép địa chỉ trên thanh
 Mở trang tạo kho	Open repository page	打开创建仓库页面
 Mở trang tạo khóa	Open token page	打开创建密钥页面
 Ngôn ngữ	Language	语言
-Người dùng xem và dùng AI, gửi góp ý. Admin thêm, sửa và đăng được.	Users view and use AIs and send feedback. Admins can add, edit and publish.	用户可查看和使用 AI 并提交反馈；管理员可新增、修改和发布。
 Nhân vật	Character	角色
 Nhập folder	Import folder	导入文件夹
 Nhập folder template	Import template folder	导入模板文件夹
 Nhập lại folder	Reimport folder	重新导入文件夹
 Nhập mã admin	Enter admin code	输入管理员代码
 Nhật ký	Activity log	日志
-Những thay đổi sẽ có trong các bản cập nhật tới. Góp ý được duyệt cũng tự vào đây.	Changes coming in the next updates. Approved feedback lands here too.	后续更新中将推出的更改，已通过的反馈也会自动出现在这里。
 Nâng cao	Advanced	高级
 Nơi app nhận bản mới. Link do admin gửi, cần dán đủ cả phần sau dấu #.	Where the app gets new versions. The admin sends you this link. Paste all of it, including the part after #.	应用获取新版本的地址，由管理员提供，请完整粘贴 # 之后的部分。
 Nơi lưu các file AI trên máy bạn. Mỗi thư mục con là một AI.	Where AI files are kept on your computer. Each subfolder is one AI.	AI 文件在你电脑上的存放位置，每个子文件夹对应一个 AI。
@@ -312,9 +285,7 @@ Phong cách hình	Visual style	画面风格
 Skill cần dán lại	Skills to repaste	需重新粘贴的技能
 So với v{0}	Compared with v{0}	与 v{0} 相比
 Sáng	Light	浅色
-Sắp có thay đổi mới	A new change is coming	即将有新更改
 Sắp tới	Upcoming	即将推出
-Sẽ làm	Planned	计划中
 Số cuối tăng khi sửa ít, số giữa tăng khi sửa nhiều. Tới x.9 thì lên số lớn kế tiếp.	The last number rises for small edits, the middle one for big edits. After x.9 comes the next whole number.	小修改增加末位，大修改增加中间位，到 x.9 后进入下一个大版本。
 Số lần cập nhật mỗi tuần	Updates per week	每周更新次数
 Số từ trong bản đang dùng của từng AI. Prompt càng dài thì càng nhiều quy tắc.	Words in each AI's current version. A longer prompt holds more rules.	每个 AI 当前版本的字数，提示词越长，规则越多。
@@ -324,7 +295,6 @@ Sửa liên kết	Edit link	编辑链接
 Sửa nhiều	Big edit	大修改
 Sửa tay	Edited by hand	手动修改
 Sửa tay trong thư mục	Edited by hand in the folder	在文件夹中手动修改
-Sửa thay đổi sắp tới	Edit upcoming change	编辑即将推出的更改
 Sửa ít	Small edit	小修改
 Template sẽ tự xuất hiện khi admin đăng lên.	The template appears once the admin publishes it.	管理员发布后，模板会自动出现。
 Template đã lên v{0}	Template updated to v{0}	模板已更新到 v{0}
@@ -340,11 +310,8 @@ Thêm file AI đầu tiên, hoặc kéo file thả vào đây.	Add your first AI
 Thêm link	Add link	添加链接
 Thêm link GitHub để nhận template dùng chung.	Add the GitHub link to receive the shared template.	添加 GitHub 链接以接收共用模板。
 Thêm liên kết Gemini	Add a Gemini link	添加 Gemini 链接
-Thêm thay đổi	Add change	添加更改
-Thêm thay đổi sắp tới	Add upcoming change	添加即将推出的更改
 Thêm trang chỉnh sửa skill để mở nhanh mỗi khi có bản mới.	Add the skill's edit page to open it quickly for every new version.	添加技能编辑页面，每次有新版本时即可快速打开。
 Thêm vào Edulab với phiên bản {0}.	Adds it to Edulab as version {0}.	以版本 {0} 添加到 Edulab。
-Thêm điều bạn định làm để mọi người biết trước.	Add what you plan to do so people know in advance.	添加你的计划，让大家提前知道。
 Thông báo	Notifications	通知
 Thư mục AI	AI folder	AI 文件夹
 Thư mục Template	Template folder	模板文件夹
@@ -378,7 +345,6 @@ Tạo mã admin	Create admin code	生成管理员代码
 Tất cả	All	全部
 Tắt thì app chỉ báo, bạn tự bấm cập nhật.	When off, the app only tells you and you update yourself.	关闭后，应用只提醒，由你手动更新。
 Tối	Dark	深色
-Tổng dung lượng tối đa 200 MB cho mỗi góp ý.	Up to 200 MB in total per feedback.	每条反馈总大小不超过 200 MB。
 Tổng quan	Overview	概览
 Từ thư mục tải về	From Downloads	来自下载文件夹
 Từ vựng và chữ	Vocabulary and text	词汇与文字
@@ -393,11 +359,9 @@ Xem cả {0} phiên bản	Show all {0} versions	查看全部 {0} 个版本
 Xem file thay đổi	Show changed files	查看更改的文件
 Xem phần bạn vừa sửa	Show your edits	查看你的修改
 Xem thay đổi	Show changes	查看更改
-Xem, dùng các AI và template, gửi góp ý.	View and use the AIs and templates, and send feedback.	查看并使用 AI 和模板，提交反馈。
 Xác nhận	Confirm	确认
 Xóa	Delete	删除
 Xóa liên kết	Delete link	删除链接
-Yêu cầu	Request	需求
 bản bạn đang sửa	your edited copy	你正在修改的版本
 bỏ {0} từ	{0} words removed	删除 {0} 词
 không có thay đổi	no changes	没有更改
@@ -434,8 +398,6 @@ từ file bạn nạp	from the file you loaded	来自你载入的文件
 Âm thanh	Sound	声音
 Đang cập nhật template	Updating template	正在更新模板
 Đang giữ v{0}	Has v{0}	当前为 v{0}
-Đang gửi góp ý	Sending feedback	正在提交反馈
-Đang làm	In progress	进行中
 Đang lưu	Saving	正在保存
 Đang so sánh…	Comparing…	正在比较…
 Đang tải template lên	Uploading template	正在上传模板
@@ -449,11 +411,8 @@ từ file bạn nạp	from the file you loaded	来自你载入的文件
 Đã chép v{0}. Dán vào trang vừa mở rồi bấm Đã dán xong	Copied v{0}. Paste it into the page that opened, then click Pasted	已复制 v{0}。粘贴到刚打开的页面，然后点击“已粘贴”
 Đã có v{0}	Has v{0}	已有 v{0}
 Đã duyệt	Approved	已通过
-Đã duyệt và đưa vào Sắp tới	Approved and added to Upcoming	已通过，并加入“即将推出”
-Đã duyệt: góp ý vào mục Sắp tới. Đã thêm: thay đổi đã có trong bản AI mới.	Approved: it goes to Upcoming. Added: the change is in a new AI version.	已通过：进入“即将推出”。已采纳：更改已包含在新版 AI 中。
 Đã dán xong	Pasted	已粘贴
 Đã dùng lại bản cũ	Older version is in use	已改用旧版本
-Đã gửi góp ý. Cảm ơn bạn	Feedback sent. Thank you	反馈已提交，谢谢
 Đã khôi phục bản gốc	Original restored	已恢复原版
 Đã lưu cài đặt	Settings saved	设置已保存
 Đã lưu thành v{0}	Saved as v{0}	已保存为 v{0}
@@ -468,7 +427,6 @@ từ file bạn nạp	from the file you loaded	来自你载入的文件
 Đã đăng tất cả lên GitHub	All published to GitHub	已全部发布到 GitHub
 Đã đăng v{0} lên GitHub	Published v{0} to GitHub	已将 v{0} 发布到 GitHub
 Đã đăng {0} AI lên GitHub	Published {0} AIs to GitHub	已将 {0} 个 AI 发布到 GitHub
-Đã ẩn góp ý	Feedback hidden	反馈已隐藏
 Đính kèm	Attachments	附件
 Đóng	Close	关闭
 Đăng lên GitHub	Publish to GitHub	发布到 GitHub
@@ -484,7 +442,6 @@ từ file bạn nạp	from the file you loaded	来自你载入的文件
 Đổi kho góp ý	Change feedback repository	更换反馈仓库
 Ảnh hoặc video	Image or video	图片或视频
 Ẩn danh	Anonymous	匿名
-Ẩn góp ý này	Hide this feedback	隐藏此反馈
 Edu tròn 1 tuổi	Edu turns 1	Edu 一周岁了
 Bảo tàng Edu	Edu museum	Edu 博物馆
 Bảo tàng Edu, 1 năm	Edu museum, 1 year	Edu 博物馆，一周年
@@ -520,12 +477,9 @@ Khung cảnh	Places	场景
 Đã lưu trên máy này. App tự gửi khi admin mở hộp nhận hoặc khi có mạng lại.	Saved on this computer. The app sends it once the admin opens the inbox or you are back online.	已保存在本机。管理员开启收件箱或恢复网络后，应用会自动发送。
 Đang chờ gửi	Waiting to send	等待发送
 Hộp nhận góp ý bị ngắt	The feedback inbox is disconnected	反馈收件箱已断开
-Chưa có nơi nhận góp ý	Feedback has nowhere to go yet	还没有接收反馈的地方
 Khóa của kho góp ý đã hết hạn hoặc bị xóa. Nối lại để tiếp tục nhận.	The feedback token expired or was removed. Reconnect to keep receiving.	反馈仓库密钥已过期或被删除。重新连接即可继续接收。
-Góp ý mọi người gửi đang chờ trên máy của họ. Mở hộp nhận một lần để nhận về.	Feedback people send is waiting on their computers. Open the inbox once to receive it.	大家提交的反馈正在各自电脑上等待。开启一次收件箱即可接收。
 Nối lại	Reconnect	重新连接
 Mở hộp nhận	Open inbox	开启收件箱
-Đã lưu góp ý. App sẽ tự gửi khi hộp nhận sẵn sàng	Feedback saved. The app sends it when the inbox is ready	反馈已保存，收件箱就绪后会自动发送
 Nơi lưu AI trên máy bạn	Where to keep the AIs on this computer	AI 在本机的存放位置
 App tự tải các AI về đây và tự cập nhật khi có bản mới. Mỗi thư mục con là một AI.	The app downloads the AIs here and updates them on its own. Each subfolder is one AI.	应用会把 AI 下载到这里并自动更新。每个子文件夹是一个 AI。
 Có mã thì mới thêm, sửa và đăng được. Người dùng bình thường bỏ qua ô này.	Needed to add, edit and publish. Regular users can skip this.	新增、修改和发布时需要。普通用户可跳过。
@@ -575,3 +529,38 @@ Chưa nhận {0}	{0} was not added	未识别 {0}
 Tên file cần khớp với AI này, ví dụ {0}	The file name must match this AI, for example {0}	文件名需与此 AI 匹配，例如 {0}
 Đã thêm AI mới: {0}	New AI added: {0}	已添加新 AI：{0}
 Mở mục AI rồi bấm Đăng tất cả để mọi người nhận được.	Open AI and click Publish all so everyone gets it.	打开 AI 栏目并点击“全部发布”，所有人即可收到。
+Đăng bài	New post	发帖
+Không duyệt	Reject	不通过
+Nơi mọi người đăng điều muốn có ở bản sau. App tự gắn tag, admin xem rồi duyệt. Bài đăng không đụng tới file AI nào.	Where everyone posts what they want next. The app adds tags, the admin reviews and approves. Posts never touch any AI file.	大家在这里发布希望下个版本加入的内容。应用自动添加标签，由管理员审核通过。帖子不会改动任何 AI 文件。
+Chưa có nơi nhận bài của mọi người	Nowhere to receive posts yet	还没有接收帖子的地方
+Bài mọi người đăng đang chờ trên máy của họ. Mở hộp nhận một lần để nhận về.	People's posts are waiting on their computers. Open the inbox once to receive them.	大家的帖子正在各自电脑上等待。开启一次收件箱即可接收。
+Chưa có bài nào	No posts yet	还没有帖子
+Bạn muốn bản sau có gì? Hãy đăng bài đầu tiên.	What do you want in the next version? Write the first post.	你希望下个版本有什么？来发第一条帖子吧。
+Không có bài nào ở mục này.	No posts here.	此处没有帖子。
+Đã duyệt: mọi người thấy bài này ở Sắp tới. Đã thêm: điều trong bài đã có trong bản AI mới.	Approved: everyone sees this post in Upcoming. Added: it is now in a new AI version.	已通过：所有人都能在“即将推出”中看到此帖。已采纳：内容已加入新的 AI 版本。
+Gỡ bài này	Remove this post	移除此帖
+Đã duyệt. Mọi người sẽ thấy bài này	Approved. Everyone will see this post	已通过，所有人都能看到此帖
+Đã gỡ bài	Post removed	帖子已移除
+Bài của admin lên Sắp tới ngay.	Admin posts go straight to Upcoming.	管理员的帖子会直接显示在“即将推出”。
+Admin sẽ xem và duyệt. Bài đăng không đụng tới file AI nào.	The admin reviews and approves it. Posts never touch any AI file.	管理员会审核。帖子不会改动任何 AI 文件。
+Bài này nói về AI nào	Which AI is this about	此帖涉及哪个 AI
+App tự gắn tag theo nội dung bạn viết để admin dễ sắp xếp.	The app tags the post from what you write so the admin can sort it.	应用会根据你写的内容自动添加标签，方便管理员整理。
+Đã lưu bài. App sẽ tự gửi khi hộp nhận sẵn sàng	Post saved. The app sends it when the inbox is ready	帖子已保存，收件箱就绪后会自动发送
+Đã đăng bài	Posted	已发布
+Đã gửi bài. Admin sẽ xem và duyệt	Sent. The admin will review it	已提交，等待管理员审核
+Đăng bài kèm prompt này	Post with this prompt	附上此提示词发帖
+Bài chờ duyệt	Posts to review	待审核帖子
+Bài đăng theo chủ đề	Posts by topic	按主题统计的帖子
+Chưa có bài nào được duyệt	No approved posts yet	还没有通过的帖子
+Xem, dùng các AI và template, đăng bài ở Sắp tới.	View and use the AIs and templates, and post in Upcoming.	查看并使用 AI 和模板，在“即将推出”中发帖。
+Người dùng xem, dùng AI và đăng bài ở Sắp tới. Admin duyệt bài và đăng bản AI mới.	Users view and use AIs and post in Upcoming. Admins approve posts and publish new AI versions.	用户可查看、使用 AI 并在“即将推出”中发帖；管理员审核帖子并发布新的 AI 版本。
+Hãy viết tiêu đề.	Write a title.	请填写标题。
+Không tìm thấy bài này.	This post was not found.	找不到此帖子。
+Muốn đính kèm file, hãy mở hộp nhận góp ý trước.	To attach files, open the feedback inbox first.	如需附加文件，请先开启反馈收件箱。
+Mỗi bài tối đa 300 file.	Up to 300 files per post.	每个帖子最多 300 个文件。
+Tổng dung lượng tối đa 200 MB cho mỗi bài.	Up to 200 MB in total per post.	每个帖子总大小不超过 200 MB。
+Đang đăng bài	Posting	正在发布
+Bài của bạn đã được thêm	Your post was added	你的帖子已采纳
+Bài của bạn đã được duyệt	Your post was approved	你的帖子已通过
+Có bài mới ở Sắp tới	New post in Upcoming	“即将推出”有新帖
+Có bài chờ duyệt	A post needs review	有帖子待审核

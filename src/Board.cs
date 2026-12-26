@@ -11,11 +11,12 @@ using System.Text.RegularExpressions;
 
 namespace Edulab
 {
-    public class Plan { public string id, title, text, state, date, req; public List<string> ais = new List<string>(); }
+    // Một bài đã duyệt ở mục Sắp tới. state: "done" là đã thêm vào bản AI, còn lại là đã duyệt. req: mã bài gốc người dùng đăng.
+    public class Plan { public string id, title, text, state, date, req, by; public List<string> ais = new List<string>(), tags = new List<string>(); public List<Att> files = new List<Att>(); }
     public class ReqStatus { public string s, date; }
     public class Board { public int rev; public List<Plan> upcoming = new List<Plan>(); public Dictionary<string, ReqStatus> status = new Dictionary<string, ReqStatus>(); public Dictionary<string, object> guides = new Dictionary<string, object>(); }
     public class Att { public string name, sha, blob; public long size; }
-    public class Request { public string id, kind, text, by, date; public List<string> tags = new List<string>(), ais = new List<string>(); public List<Att> files = new List<Att>(); public bool mine, wait; }
+    public class Request { public string id, kind, title, text, by, date; public List<string> tags = new List<string>(), ais = new List<string>(); public List<Att> files = new List<Att>(); public bool mine, wait; }
     public class InboxConf { public string owner, repo, token; }
     public class Config { public InboxConf inbox; public string admin, adminId, role; }
 
@@ -134,9 +135,9 @@ namespace Edulab
             foreach (Request q in Requests.Where(x => x.mine))
             {
                 ReqStatus a, b; o.status.TryGetValue(q.id, out a); n.status.TryGetValue(q.id, out b); if (b == null || (a != null && a.s == b.s) || b.s == "hidden") continue;
-                Tell("request", q.id, M(b.s == "added" ? "Góp ý của bạn đã được thêm" : "Góp ý của bạn đã được duyệt"), M("{0}", q.text.Split('\n')[0]));
+                Tell("request", q.id, M(b.s == "added" ? "Bài của bạn đã được thêm" : "Bài của bạn đã được duyệt"), M("{0}", Head(q.title, q.text)));
             }
-            var had = new HashSet<string>(o.upcoming.Select(x => x.id)); foreach (Plan p in n.upcoming.Where(x => !had.Contains(x.id)).Take(5)) Tell("plan", p.id, M("Sắp có thay đổi mới"), M("{0}", p.title));
+            var had = new HashSet<string>(o.upcoming.Select(x => x.id).Concat(Requests.Where(x => x.mine).Select(x => x.id))); foreach (Plan p in n.upcoming.Where(x => !had.Contains(x.id) && !had.Contains(x.req ?? "") && x.state != "done").Take(5)) Tell("plan", p.req ?? p.id, M("Có bài mới ở Sắp tới"), M("{0}", p.title));
         }
 
         // ---------- Sắp tới và trạng thái góp ý (admin) ----------
@@ -151,24 +152,38 @@ namespace Edulab
             });
             lock (Gate) { B = n; SaveBoard(); }
         }
-        public void PlanSave(string id, string title, string text, string state, List<string> ais)
+        static List<string> CleanTags(IEnumerable<string> t) { return t.Where(x => Regex.IsMatch(x, "^[a-z]{2,16}$")).Take(4).ToList(); }
+        static string Head(string title, string text) { string h = (string.IsNullOrEmpty(title) ? (text ?? "").Trim().Split('\n')[0] : title).Trim(); return h.Length > 120 ? h.Substring(0, 118).Trim() + "…" : h; }
+        // Đăng bài. Bài của người dùng vào hàng chờ duyệt; bài của admin lên thẳng Sắp tới. Bài đăng chỉ là ý kiến, không bao giờ đụng tới file AI.
+        public bool Post(string title, string text, string by, List<string> ais, List<string> tags, List<Att> files)
         {
-            title = (title ?? "").Trim(); if (title.Length == 0) throw new UserError("Hãy nhập tiêu đề."); if (state != "doing") state = "plan"; if (string.IsNullOrEmpty(id)) id = null; string fresh = Txt.NewId();
-            EditBoard(delegate(Board b) { Plan p = b.upcoming.FirstOrDefault(x => x.id == id); if (p == null) { p = new Plan { id = fresh }; b.upcoming.Add(p); } p.title = title; p.text = (text ?? "").Trim(); p.state = state; p.ais = ais; p.date = Now(); });
+            if (!IsAdmin) return SendRequest(title, text, by, ais, tags, files).wait == false;
+            title = Head(title, text); if (title.Length == 0) throw new UserError("Hãy viết tiêu đề."); if ((text ?? "").Length > 20000) throw new UserError("Nội dung quá dài. Hãy gửi phần dài dưới dạng file.");
+            if (files.Count > 0)
+            {
+                if (!InboxReady) throw new UserError("Muốn đính kèm file, hãy mở hộp nhận góp ý trước."); Request q = SendRequest(title, text, by, ais, tags, files); if (q.wait) return false;
+                RequestStatus(q.id, "approved"); return true;
+            }
+            var p = new Plan { id = Txt.NewId(), title = title, text = (text ?? "").Trim(), by = (by ?? "").Trim(), state = "plan", ais = ais, tags = CleanTags(tags), date = Now() };
+            EditBoard(delegate(Board b) { b.upcoming.RemoveAll(x => x.id == p.id); b.upcoming.Add(p); }); lock (Gate) { S.nick = p.by; Save(); } return true;
         }
-        public void PlanDelete(string id) { EditBoard(delegate(Board b) { b.upcoming.RemoveAll(x => x.id == id); }); }
-        // Duyệt thì góp ý tự vào Sắp tới; đã thêm thì rời Sắp tới.
+        // Admin duyệt (approved), đánh dấu đã thêm (added), không duyệt (hidden) hoặc trả về chờ duyệt. id là mã bài gốc, hoặc mã bài do admin đăng.
         public void RequestStatus(string id, string st)
         {
-            Request r = Requests.FirstOrDefault(x => x.id == id); if (r == null) throw new UserError("Không tìm thấy góp ý này."); if (st != "approved" && st != "added" && st != "hidden") st = "";
-            string first = r.text.Split('\n')[0].Trim(), fresh = Txt.NewId(); if (first.Length > 90) first = first.Substring(0, 88).Trim() + "…"; string rest = r.text.Trim(); if (rest == first) rest = "";
+            NeedAdmin(); if (st != "approved" && st != "added" && st != "hidden") st = ""; Request r; Plan had; lock (Gate) { r = Requests.FirstOrDefault(x => x.id == id); had = B.upcoming.FirstOrDefault(x => x.req == id || x.id == id); }
+            if (r == null && had == null) throw new UserError("Không tìm thấy bài này."); string fresh = Txt.NewId();
             EditBoard(delegate(Board b)
             {
-                if (st == "") b.status.Remove(id); else b.status[id] = new ReqStatus { s = st, date = Now() };
-                if (st != "approved") b.upcoming.RemoveAll(x => x.req == id);
-                else if (b.upcoming.All(x => x.req != id)) b.upcoming.Add(new Plan { id = fresh, req = id, title = first, text = rest, state = "plan", ais = r.ais, date = Now() });
+                Plan p = b.upcoming.FirstOrDefault(x => x.req == id || x.id == id); string req = r != null ? r.id : had.req;
+                if (req != null) { if (st == "") b.status.Remove(req); else b.status[req] = new ReqStatus { s = st, date = Now() }; }
+                if (st == "" || st == "hidden") { b.upcoming.RemoveAll(x => x.req == id || x.id == id); return; }
+                if (p == null) { p = r == null ? had : new Plan { id = fresh, req = r.id, title = Head(r.title, r.text), text = r.text, by = r.by, date = r.date, ais = r.ais, tags = r.tags, files = r.files }; b.upcoming.Add(p); }
+                p.state = st == "added" ? "done" : "plan";
             });
         }
+        // Người dùng thường chỉ thấy bài của mình và bài đã duyệt.
+        public List<Request> Visible { get { return IsAdmin ? Requests : Requests.Where(x => x.mine).ToList(); } }
+        bool CanSee(Request r) { ReqStatus s; return IsAdmin || r.mine || (B.status.TryGetValue(r.id, out s) && (s.s == "approved" || s.s == "added")); }
 
         // ---------- Góp ý ----------
         InboxConf Box() { if (!InboxReady) throw new UserError("Admin chưa mở mục góp ý."); return conf.inbox; }
@@ -194,28 +209,28 @@ namespace Edulab
                 {
                     var o = new Dictionary<string, Func<byte[]>>(); q.files.RemoveAll(f => !File.Exists(Path.Combine(CacheDir, f.blob)));
                     foreach (Att f in q.files) { string id = f.blob; o["files/" + id + ".bin"] = delegate { return v.Seal(id, File.ReadAllBytes(Path.Combine(CacheDir, id))); }; }
-                    byte[] item = v.Seal(q.id, Encoding.UTF8.GetBytes(js.Serialize(new Request { id = q.id, kind = q.kind, text = q.text, by = q.by, date = q.date, tags = q.tags, ais = q.ais, files = q.files }))); o["items/" + q.id + ".bin"] = delegate { return item; };
-                    Publish("Đang gửi góp ý", BoxPath(c), c.token, delegate { return o; }); lock (Gate) { q.wait = false; SaveBoard(); }
+                    byte[] item = v.Seal(q.id, Encoding.UTF8.GetBytes(js.Serialize(new Request { id = q.id, kind = q.kind, title = q.title, text = q.text, by = q.by, date = q.date, tags = q.tags, ais = q.ais, files = q.files }))); o["items/" + q.id + ".bin"] = delegate { return item; };
+                    Publish("Đang đăng bài", BoxPath(c), c.token, delegate { return o; }); lock (Gate) { q.wait = false; SaveBoard(); }
                 }
                 return true;
             }
         }
-        public bool SendRequest(string kind, string text, string by, List<string> ais, List<string> tags, List<Att> files)
+        public Request SendRequest(string title, string text, string by, List<string> ais, List<string> tags, List<Att> files)
         {
             Need(); text = (text ?? "").Trim(); by = (by ?? "").Trim();
-            if (ais.Count == 0) throw new UserError("Hãy chọn ít nhất một AI."); if (text.Length == 0) throw new UserError("Hãy viết nội dung góp ý."); if (text.Length > 20000) throw new UserError("Nội dung quá dài. Hãy gửi phần dài dưới dạng file.");
-            if (kind != "add" && kind != "remove") kind = "change"; if (by.Length > 60) by = by.Substring(0, 60);
-            if (files.Count > 300) throw new UserError("Mỗi góp ý tối đa 300 file.");
-            var q = new Request { id = DateTime.UtcNow.ToString("yyyyMMddHHmmss") + Txt.NewId().Substring(0, 10), kind = kind, text = text, by = by, date = Now(), ais = ais, tags = tags.Where(x => Regex.IsMatch(x, "^[a-z]{2,16}$")).Take(4).ToList() }; long total = 0;
+            title = Head(title, text); if (title.Length == 0) throw new UserError("Hãy viết tiêu đề."); if (text.Length > 20000) throw new UserError("Nội dung quá dài. Hãy gửi phần dài dưới dạng file.");
+            if (by.Length > 60) by = by.Substring(0, 60);
+            if (files.Count > 300) throw new UserError("Mỗi bài tối đa 300 file.");
+            var q = new Request { id = DateTime.UtcNow.ToString("yyyyMMddHHmmss") + Txt.NewId().Substring(0, 10), kind = "change", title = title, text = text, by = by, date = Now(), ais = ais, tags = CleanTags(tags) }; long total = 0;
             foreach (Att f in files)
             {
                 if (!Regex.IsMatch(f.blob ?? "", "^[0-9a-f]{24}$") || !SafePath(f.name)) throw new UserError("Tên file không dùng được: {0}", f.name); string p = Path.Combine(TmpDir, f.blob), id = f.blob; if (!File.Exists(p)) throw new UserError("File {0} chưa tải xong. Hãy chọn lại.", f.name);
-                byte[] b = File.ReadAllBytes(p); total += b.LongLength; if (total > MaxReq) throw new UserError("Tổng dung lượng tối đa 200 MB cho mỗi góp ý.");
+                byte[] b = File.ReadAllBytes(p); total += b.LongLength; if (total > MaxReq) throw new UserError("Tổng dung lượng tối đa 200 MB cho mỗi bài.");
                 q.files.Add(new Att { name = f.name, blob = id, size = b.LongLength, sha = Txt.Sha(b) });
             }
             Directory.CreateDirectory(CacheDir); foreach (Att f in q.files) { string to = Path.Combine(CacheDir, f.blob); if (!File.Exists(to)) File.Move(Path.Combine(TmpDir, f.blob), to); }
             lock (Gate) { S.nick = by; q.mine = q.wait = true; Requests.Insert(0, q); Save(); SaveBoard(); }
-            try { FlushOutbox(); } catch (UserError) { } return !q.wait;
+            try { FlushOutbox(); } catch (UserError) { } return q;
         }
 
         public void CheckInbox()
@@ -233,13 +248,13 @@ namespace Edulab
             lock (Gate)
             {
                 var had = new HashSet<string>(Requests.Select(x => x.id)); bool first = inboxTree == null && Requests.Count == 0; int fresh = now.Count - before; inboxTree = sha; Requests = now.OrderByDescending(r => r.id).ToList(); SaveBoard();
-                if (fresh > 0 && !first && CanPublish) { foreach (Request q in Requests.Where(x => !had.Contains(x.id)).Take(5).Reverse()) Tell("request", q.id, M("Góp ý mới"), M("{0}", q.text.Split('\n')[0])); Save(); }
+                if (fresh > 0 && !first && IsAdmin) { foreach (Request q in Requests.Where(x => !had.Contains(x.id)).Take(5).Reverse()) Tell("request", q.id, M("Có bài chờ duyệt"), M("{0}", Head(q.title, q.text))); Save(); }
             }
         }
 
         public byte[] AttData(string req, int i, out string name)
         {
-            Request r; lock (Gate) r = Requests.FirstOrDefault(x => x.id == req); if (r == null || i < 0 || i >= r.files.Count) throw new UserError("Không tìm thấy file này.");
+            Request r; lock (Gate) r = Requests.FirstOrDefault(x => x.id == req); if (r == null || !CanSee(r) || i < 0 || i >= r.files.Count) throw new UserError("Không tìm thấy file này.");
             Att f = r.files[i]; name = f.name; string p = Path.Combine(CacheDir, f.blob); if (File.Exists(p)) { byte[] h = File.ReadAllBytes(p); if (Txt.Sha(h) == f.sha) return h; }
             if (r.wait) throw new UserError("Không tìm thấy file này."); Vault v = Need(); InboxConf c = Box(); byte[] d = Call("GET", BoxPath(c) + "/contents/files/" + f.blob + ".bin", null, c.token, true); if (d == null) throw new UserError("Không tìm thấy file này.");
             d = v.OpenBytes(f.blob, d); if (Txt.Sha(d) != f.sha) throw new UserError("File tải về không khớp mã kiểm tra, app sẽ tải lại."); Directory.CreateDirectory(CacheDir); File.WriteAllBytes(p, d); return d;
@@ -247,7 +262,7 @@ namespace Edulab
         // Lưu các file đính kèm ra thư mục tải về để xem. App không tự mở file do người khác gửi.
         public string AttSave(string req)
         {
-            Request r; lock (Gate) r = Requests.FirstOrDefault(x => x.id == req); if (r == null || r.files.Count == 0) throw new UserError("Không tìm thấy file này.");
+            Request r; lock (Gate) r = Requests.FirstOrDefault(x => x.id == req); if (r == null || !CanSee(r) || r.files.Count == 0) throw new UserError("Không tìm thấy file này.");
             string root = Path.Combine(string.IsNullOrEmpty(S.downloads) ? dir : S.downloads, "Edulab"), d = Path.Combine(root, r.id);
             for (int i = 0; i < r.files.Count; i++) { string n; byte[] b = AttData(req, i, out n); string p = Local(d, n); Directory.CreateDirectory(Path.GetDirectoryName(p)); File.WriteAllBytes(p, b); }
             return r.files.Count == 1 ? Local(d, r.files[0].name) : d;
