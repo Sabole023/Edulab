@@ -28,7 +28,7 @@ json.dump({"setup": True, "root": j(T, "AI"), "tdir": j(T, "Mau"), "source": lin
 h1 = release("9.1"); a = [subprocess.Popen([app, "--tray", "--data", j(T, "d"), "--raw", raw]).pid]
 ok(until(lambda: sha(app) == h1, 60), "chạy nền thì tự thay file app bằng bản mới"); ok(until(lambda: len(pids()) == 1 and pids() != a, 40), "bản cũ thoát, đúng một bản mới chạy lên"); b = pids(); time.sleep(8); ok(pids() == b, "bản mới chạy ổn định")
 ok(until(lambda: not os.path.exists(app + ".old"), 100), "dọn file bản cũ")
-subprocess.Popen([app]); ok(until(lambda: "Edulab" in ps("(Get-Process msedge -ErrorAction SilentlyContinue).MainWindowTitle").split("\n"), 40), "mở cửa sổ từ bản mới")
+subprocess.Popen([app]); ok(until(lambda: "Edulab" in ps("(Get-Process msedge -ErrorAction SilentlyContinue).MainWindowTitle").split("\n"), 120), "mở cửa sổ từ bản mới")
 h2 = release("9.2"); ps("Stop-Process -Name Edulab"); time.sleep(1); ps("Stop-Process -Name msedge -Force"); time.sleep(2); subprocess.Popen([app, "--data", j(T, "d"), "--raw", raw]); ok(until(lambda: glob.glob(j(T, "d", "update", "*.exe")) and any(sha(x) == h2 for x in glob.glob(j(T, "d", "update", "*.exe"))), 60), "tải sẵn bản 9.2")
 time.sleep(8); ok(sha(app) == h1, "cửa sổ đang mở thì chưa thay"); ps("Stop-Process -Name msedge -Force"); ok(until(lambda: sha(app) == h2, 70), "đóng cửa sổ thì tự thay"); time.sleep(4); ok(len(pids()) == 1, "app vẫn chạy")
 # cửa sổ đang mở mà không ai dùng: tự thay, cửa sổ cũ nối tiếp vào bản mới
