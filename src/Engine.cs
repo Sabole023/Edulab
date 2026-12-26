@@ -177,7 +177,7 @@ namespace Edulab
             {
                 root = (root ?? "").Trim().Trim('"'); downloads = (downloads ?? "").Trim().Trim('"'); source = (source ?? "").Trim(); tdir = (tdir ?? "").Trim().Trim('"');
                 if (root.Length == 0 || !Path.IsPathRooted(root)) throw new UserError("Hãy nhập đường dẫn đầy đủ của thư mục AI.");
-                if (watch && !Directory.Exists(downloads)) throw new UserError("Không thấy thư mục tải về: {0}", downloads);
+                if (watch && IsAdmin && !Directory.Exists(downloads)) throw new UserError("Không thấy thư mục tải về: {0}", downloads);
                 if (source.Length > 0 && Vault.Parse(source) == null) throw new UserError("Link GitHub cần có dạng https://github.com/tên/repo#khóa. Hãy dán đủ cả phần sau dấu #.");
                 if (tdir.Length == 0) tdir = Path.Combine(Path.GetDirectoryName(root) ?? root, "Template");
                 if (!Path.IsPathRooted(tdir) || Inside(root, tdir) || Inside(tdir, root)) throw new UserError("Thư mục Template phải là đường dẫn đầy đủ và tách riêng với thư mục AI.");
@@ -396,7 +396,8 @@ namespace Edulab
                     }
                     Pull(v, b, r, last, n);
                 }
-                CheckTemplate(v, b); CheckBoard(v, b); CheckInbox(); CheckMuseum(v, b); CheckApp(v, b);
+                CheckTemplate(v, b); CheckBoard(v, b); CheckMuseum(v, b); CheckApp(v, b);
+                bool bad = false; try { FlushOutbox(); CheckInbox(); } catch (UserError) { bad = true; } if (InboxBad != bad) lock (Gate) { InboxBad = bad; Rev++; }   // hộp góp ý hỏng thì phần còn lại vẫn cập nhật
                 lock (Gate) { RemoteState = ""; RemoteBad = false; }
             }
             catch (Exception e)

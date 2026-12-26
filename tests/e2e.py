@@ -2,6 +2,7 @@
 import atexit, base64, http.server, json, socket, os, re, shutil, subprocess, sys, tempfile, threading, time, urllib.request, urllib.error, functools
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); T = tempfile.mkdtemp(); keep = "--keep" in sys.argv
 j = lambda *a: os.path.join(*a); W = lambda p, s: (os.makedirs(os.path.dirname(p), exist_ok=True), open(p, "w", encoding="utf-8", newline="").write(s)); RD = lambda p: open(p, encoding="utf-8", newline="").read()
+import importlib.util as iu0; sp0 = iu0.spec_from_file_location("p0", j(R, "tools/publish.py")); m0 = iu0.module_from_spec(sp0); sp0.loader.exec_module(m0)
 n = 0; procs = []; atexit.register(lambda: [q.kill() for q in procs])
 with socket.socket() as _s, socket.socket() as _u: _s.bind(("127.0.0.1", 0)); _u.bind(("127.0.0.1", 0)); PORT, P2 = _s.getsockname()[1], _u.getsockname()[1]
 def ok(c, m):
@@ -51,7 +52,7 @@ class H(http.server.SimpleHTTPRequestHandler):
             gi("reset", "-q", "--hard", b["sha"]); return s.out(200, {})
 srvh = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=j(T, "www"))); threading.Thread(target=srvh.serve_forever, daemon=True).start()
 exe = [j(R, "dist/Edulab.exe")] if os.name == "nt" else ["mono", "--debug", j(R, "dist/Edulab.exe")]
-def start(data="data", port=None, more=(), wait=True):
+def start(data="data", port=None, more=(), wait=True, exe=exe):
     if not more: open(j(T, data + ".exe"), "wb").write(b"MZ"); more = ["--exe", j(T, data + ".exe")]
     p = subprocess.Popen(exe + ["--headless", "--data", j(T, data), "--port", str(port or PORT), "--token", "t", "--raw", f"http://127.0.0.1:{srvh.server_port}", *more], stdout=open(j(T, "app.log"), "a"), stderr=subprocess.STDOUT); procs.append(p)
     if not wait: return p
@@ -109,8 +110,16 @@ p.terminate(); p.wait(); p = start(); s = api("state"); ok(A(s)["ver"] == "4.5" 
 r = pub("--file", j(T, "w", "01-ai-agent-v4.7-chỉnh-nhẹ.txt"), "--size", "lon", "--no-push", EDULAB_LINK=link); ok("giống hệt" in r.stderr, "script không phát hành bản không đổi")
 # đăng AI từ app
 api("admin-leave"); ok("chưa có quyền ghi" in api("admin", code="github_pat_chidoc")["error"] and "hết hạn" in api("admin", code="github_pat_sai")["error"] and "chưa có mã" in api("admin", code="EDU-AAAAA-AAAAA-AAAAA-AAAAA")["error"] and not api("state")["admin"], "từ chối khóa sai, khóa chỉ đọc và mã bịa")
+# mã admin tạo bằng script: có quyền admin trước, nối GitHub sau
+code0 = pub("--admincode", "--no-push", EDULAB_LINK=link).stdout.strip(); ok(re.match(r"EDU(-[A-Z2-9]{5}){4}$", code0) and code0[4:].encode() not in open(j(repo, "data/config.bin"), "rb").read(), "script tạo mã admin")
+ok("không đúng" in api("admin", code="EDU-AAAAA-AAAAA-AAAAA-AAAAA")["error"] and api("admin", code=code0).get("ok"), "nhập mã admin"); s = api("state"); ok(s["admin"] and not s["publisher"] and code0[4:].replace("-", "").encode() not in open(j(T, "data", "admin.bin"), "rb").read(), "có quyền admin khi chưa có khóa đăng, mã lưu dạng mã hóa"); ok("khóa đăng" in api("publish-ai")["error"], "chưa nối GitHub thì chưa đăng được")
+packd = j(T, "đưa bạn bè"); os.makedirs(packd); pub("--pack", j(R, "dist/Edulab.exe"), "--out", packd, EDULAB_LINK=link); exe3 = exe[:-1] + [j(packd, "Edulab.exe")]; P3 = P2 + 1 if P2 + 1 != PORT else P2 + 2; p3 = start("data3", P3, exe=exe3); s = api("state", port=P3)
+ok(not s["setup"] and s["linked"] and not s["admin"] and s["link"] is None and "Sabole023" not in json.dumps(s) and "github.com" not in json.dumps(s), "chỉ với file exe: đã sẵn link, giao diện không nhận link hay tên GitHub")
+api("settings", port=P3, root=j(T, "máy ba", "AI"), tdir="", auto=True, startup=False); until(lambda s: any(a["ver"] for a in s["ais"]), "người mới bấm Bắt đầu là nhận được AI", port=P3)
+ok("Chỉ admin" in api("open-token", port=P3, to="main")["error"] and api("admin", port=P3, code=code0).get("ok") and not api("state", port=P3)["publisher"], "máy ba nhập cùng mã")
 api("prefs", autoPub=False); ok(api("admin", code="github_pat_dung").get("ok") and b"_dung" not in open(j(T, "data", "publisher.bin"), "rb").read(), "nhận quyền admin, khóa lưu ở dạng mã hóa")
-code = api("admin-code")["code"]; ok(re.match(r"EDU(-[A-Z2-9]{5}){4}$", code), "tạo mã admin")
+api("check", port=P3); until(lambda s: s["publisher"], "admin chính nối GitHub một lần, máy ba tự nhận quyền đăng", port=P3)
+code = api("admin-code")["code"]; ok(api("state")["publisher"], "máy đổi mã vẫn giữ quyền"); api("check", port=P3); until(lambda s: not s["admin"] and not s["publisher"], "máy dùng mã cũ mất quyền", port=P3); ok("không đúng" in api("admin", port=P3, code=code0)["error"], "đổi mã thì mã cũ hết hiệu lực"); p3.terminate(); ok("Hãy đổi mã trong Cài đặt" in pub("--admincode", "--no-push", EDULAB_LINK=link).stderr, "script không ghi đè mã đang gắn khóa đăng"); ok(re.match(r"EDU(-[A-Z2-9]{5}){4}$", code), "tạo mã admin")
 H.conflict = 1; r = api("publish-ai"); s = api("state"); ok(r.get("n") == 3 and A(s, "02-ai-generate")["lastRemote"] == "3.6" and H.conflict == 0, "đăng các AI chưa có trên GitHub, tự làm lại khi có người đăng cùng lúc: " + str(r))
 ok("02  ai-generate  v3.6" in pub("--list", EDULAB_LINK=link).stdout, "script đọc được bản do app đăng")
 # template
@@ -134,20 +143,24 @@ W(j(src, "thêm.txt"), "mới"); r = pub("--template", src, "--note", "từ scri
 ok("không đúng" in api("admin", port=P2, code="EDU-AAAAA-AAAAA-AAAAA-AAAAA")["error"], "mã admin sai bị từ chối"); ok(api("admin", port=P2, code=code.lower().replace("-", " ")).get("ok") and api("state", port=P2)["admin"], "mã admin đúng thì thành admin"); api("admin-leave", port=P2)
 # góp ý: người dùng gửi, admin duyệt
 ok("khác kho chính" in api("inbox", repo="Sabole023/kho", token="github_pat_gopy")["error"] and "ghi được cả vào kho chính" in api("inbox", repo="Sabole023/gopy", token="github_pat_dung")["error"], "không cho phát khóa mở được kho chính")
-ok(api("inbox", repo="Sabole023/gopy", token="github_pat_gopy").get("ok"), "mở mục góp ý"); api("check", port=P2); until(lambda s: s["inbox"], "máy kia thấy mục góp ý", port=P2)
 def attach(name, data, port):
     import urllib.parse; return json.load(urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port}/api/attach?" + urllib.parse.quote(name, safe=""), data, {"X-Key": "t"})))
+f0 = attach("sớm.txt", b"gui som", P2); r = api("request", port=P2, kind="add", text="Gửi khi chưa có hộp nhận", by="Minh", ais=["ai-agent"], tags=[], files=[f0]); s = api("state", port=P2); ok(r.get("sent") is False and s["requests"][0]["wait"] and not s["inbox"], "chưa mở hộp nhận vẫn gửi được, góp ý chờ trên máy")
+q = [x for x in procs if "data2" in " ".join(map(str, x.args))][-1]; q.terminate(); q.wait(); p2 = start("data2", P2); ok(api("state", port=P2)["requests"][0]["wait"], "khởi động lại vẫn còn góp ý đang chờ")
+ok(api("inbox", repo="Sabole023/gopy", token="github_pat_gopy").get("ok"), "mở hộp nhận"); api("check", port=P2); until(lambda s: s["inbox"] and not s["requests"][0]["wait"], "hộp nhận mở thì góp ý tự gửi", port=P2)
+api("check"); s = until(lambda s: s["requests"], "admin nhận được góp ý gửi sớm"); ok(s["requests"][0]["by"] == "Minh" and not s["requests"][0]["wait"] and urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{PORT}/api/file?{s['requests'][0]['id']}/0", headers={"X-Key": "t"})).read() == b"gui som", "đủ nội dung và file")
 f1, f2 = attach("Prompt của tôi/cảnh 1.txt", "prompt riêng".encode(), P2), attach("ảnh mẫu.png", BIN, P2)
 ok("ít nhất một AI" in api("request", port=P2, kind="add", text="x", ais=[], files=[])["error"], "bắt buộc chọn AI")
-r = api("request", port=P2, kind="change", text="Thêm góc máy cận mặt\nkhi hai người nói chuyện", by="Lan", ais=["ai-agent", "ai-fix"], tags=["camera", "talk"], files=[f1, f2]); ok(r.get("ok"), "người dùng gửi góp ý kèm file: " + str(r))
+r = api("request", port=P2, kind="change", text="Thêm góc máy cận mặt\nkhi hai người nói chuyện", by="Lan", ais=["ai-agent", "ai-fix"], tags=["camera", "talk"], files=[f1, f2]); ok(r.get("sent"), "người dùng gửi góp ý kèm file: " + str(r))
 gone = b"".join(gi("cat-file", "blob", x.split()[2].decode()) for x in subprocess.run(["git", "-C", box, "ls-tree", "-r", "HEAD"], capture_output=True).stdout.split(b"\n") if x) if False else subprocess.run(["git", "-C", box, "grep", "-a", "-c", "Lan", "HEAD"], capture_output=True).stdout; ok(not gone, "góp ý cũng được mã hóa trên kho")
-api("check"); s = until(lambda s: s["requests"], "admin nhận được góp ý"); q1 = s["requests"][0]; ok(q1["by"] == "Lan" and q1["tags"] == ["camera", "talk"] and [f["name"] for f in q1["files"]] == ["Prompt của tôi/cảnh 1.txt", "ảnh mẫu.png"] and s["notes"][0]["title"] == "Góp ý mới" and not s["notes"][0]["read"], "đủ nội dung, chủ đề, file, có thông báo chưa xem")
+api("check"); s = until(lambda s: len(s["requests"]) == 2, "admin nhận được góp ý"); q1 = s["requests"][0]; ok(q1["by"] == "Lan" and q1["tags"] == ["camera", "talk"] and [f["name"] for f in q1["files"]] == ["Prompt của tôi/cảnh 1.txt", "ảnh mẫu.png"] and s["notes"][0]["title"] == "Góp ý mới" and not s["notes"][0]["read"], "đủ nội dung, chủ đề, file, có thông báo chưa xem")
 d = urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{PORT}/api/file?{q1['id']}/1", headers={"X-Key": "t"})).read(); ok(d == BIN, "admin mở được ảnh đính kèm")
 ok("Chỉ admin" in api("request-status", port=P2, id=q1["id"], status="added")["error"], "người gửi không tự duyệt được")
 api("request-status", id=q1["id"], status="approved"); s = api("state"); ok(s["board"]["upcoming"][0]["title"] == "Thêm góc máy cận mặt" and s["board"]["upcoming"][0]["ais"] == ["ai-agent", "ai-fix"], "duyệt thì tự vào Sắp tới")
 api("check", port=P2); s = until(lambda s: s["board"]["status"].get(q1["id"], {}).get("s") == "approved", "người gửi thấy đã duyệt", port=P2)
 api("request-status", id=q1["id"], status="added"); ok(not api("state")["board"]["upcoming"], "đã thêm thì rời Sắp tới"); api("check", port=P2); s = until(lambda s: s["notes"][0]["title"] == "Góp ý của bạn đã được thêm", "người gửi được báo khi đã thêm", port=P2)
 api("read", port=P2); ok(all(x["read"] for x in api("state", port=P2)["notes"]), "đánh dấu đã xem hết")
+cfg = json.loads(m0.Vault(link).open("config", open(j(repo, "data/config.bin"), "rb").read())); cfg["inbox"]["token"] = "x_sai"; open(j(repo, "data/config.bin"), "wb").write(m0.Vault(link).seal("config", json.dumps(cfg))); gi("commit", "-qam", "hỏng"); api("check", port=P2); s = until(lambda s: s["inboxBad"], "khóa hộp nhận hết hạn thì báo riêng", port=P2); ok(not s["remoteBad"], "AI và template vẫn cập nhật khi hộp nhận hỏng"); cfg["inbox"]["token"] = "github_pat_gopy"; open(j(repo, "data/config.bin"), "wb").write(m0.Vault(link).seal("config", json.dumps(cfg))); gi("commit", "-qam", "sửa")
 api("plan-save", title="Quy tắc mùa hè", text="", state="doing", ais=["ai-agent"]); api("prefs", lang="en", theme="dark"); s = api("state"); ok(s["board"]["upcoming"][0]["state"] == "doing" and s["lang"] == "en" and s["theme"] == "dark", "thêm thay đổi sắp tới, đổi ngôn ngữ và giao diện"); api("prefs", lang="vi", theme="light")
 import importlib.util as iu; sp = iu.spec_from_file_location("p", j(R, "tools/publish.py")); m = iu.module_from_spec(sp); sp.loader.exec_module(m)
 ok([m.vs(m.norm(*x)) for x in ((2, 10, 0), (3, 0, 1), (2, 9, 10), (3, 15, 0))] == ["3.0", "3.0.1", "3.0", "4.5"], "2.9 lên 3.0, 3.0.1, 2.9.9 lên 3.0")
@@ -171,7 +184,7 @@ ok([web("/m/index", "sai")[0], web("/museum?k=sai")[0], web("/api/state", vk, "1
 # app tự cập nhật
 def rel(v):
     os.makedirs(j(repo, "src"), exist_ok=True); W(j(repo, "src", "Update.cs"), f'const string AppVer = "{v}";'); x = b"MZ" + v.encode("utf-16-le") + os.urandom(3000); open(j(T, "new.exe"), "wb").write(x)
-    r = pub("--app", j(T, "new.exe"), "--note", "thử", "--no-push", EDULAB_LINK=link); ok("Đã đăng app " + v in r.stdout, f"đăng app {v}: " + r.stdout + r.stderr[-300:]); return x
+    r = pub("--app", j(T, "new.exe"), "--note", "thử", "--no-push", EDULAB_LINK=link); ok("Đã đăng app " + v in r.stdout, f"đăng app {v}: " + r.stdout + r.stderr[-300:]); return m0.pack(x, link)
 fx = j(T, "Edu lab.exe"); open(fx, "wb").write(b"MZcu"); q = [x for x in procs if "data2" in " ".join(map(str, x.args))][-1]; q.terminate(); q.wait(); open(j(T, "data2", "window.open"), "w").close(); q = start("data2", P2, ["--exe", fx]); rel("0.4")
 api("check", port=P2); time.sleep(3); ok(not api("state", port=P2)["appNew"], "không hạ xuống bản app cũ hơn"); x9 = rel("9.8"); api("check", port=P2); until(lambda s: s["appNew"] == "9.8", "thấy app mới", port=P2); time.sleep(5)
 ok(open(fx, "rb").read() == b"MZcu" and q.poll() is None, "cửa sổ đang mở thì không tự thay"); api("app-update", port=P2); q.wait(20); ok(open(fx, "rb").read() == x9 and open(fx + ".old", "rb").read() == b"MZcu" and "restart" in RD(j(T, "data2", "shell.log")), "bấm khởi động lại thì thay đúng bản mới")

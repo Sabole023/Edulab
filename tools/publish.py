@@ -12,6 +12,9 @@ Link đọc từ --link hoặc biến môi trường EDULAB_LINK. Script tự so
 trong file, mã hóa rồi commit + push. Nội dung prompt không bao giờ nằm trên GitHub ở dạng đọc được.
 
 Đánh số: x.9 lên (x+1).0; sửa ít (tối đa 10 từ, hoặc 120 từ và 3%) thì thêm một chấm: 3.0 -> 3.0.1. Ép bằng --size nho|lon.
+
+  python3 tools/publish.py --admincode                     tạo mã admin (in ra một lần, kho không lưu mã)
+  --app và --pack tự gắn link vào exe; thêm --out THU_MUC để lấy file đưa cho người khác.
 """
 import argparse, base64, datetime, difflib, hashlib, hmac, json, os, re, secrets, subprocess, sys, unicodedata
 try:
@@ -123,8 +126,21 @@ def museum(v, a):
     open(p, "wb").write(v.seal("museum", json.dumps(m, ensure_ascii=False))); commit(a)
     print(f"Đã đăng bảo tàng: {len(m['looks'])} trang phục, {len(m['friends'])} nhân vật phụ, {sum(x['size'] for x in m['files']) / 1e6:.1f} MB")
 
+def pack(b, link):
+    """Gắn link vào cuối file exe để người nhận mở lên là dùng được. Link chỉ nằm trong exe đưa tận tay hoặc bản mã hóa trên GitHub."""
+    if b[-8:] == b"EDULINK1": b = b[:-10 - int.from_bytes(b[-10:-8], "little")]
+    return b + link.encode() + len(link).to_bytes(2, "little") + b"EDULINK1"
+
+def admincode(v, a):
+    """Tạo mã admin. Trong kho chỉ lưu một ô mã hóa bằng chính mã đó, không lưu mã."""
+    p = os.path.join(DATA, "config.bin"); c = json.loads(v.open("config", open(p, "rb").read())) if os.path.exists(p) else {}
+    if c.get("admin"): sys.exit("Kho đã nối GitHub cho mã đang dùng. Hãy đổi mã trong Cài đặt của app để các máy khác không mất khóa đăng.")
+    code = "".join(secrets.choice("ABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(20)); k = hmac.digest(b"edulab-admin", code.encode(), "sha256")
+    c["role"] = base64.b64encode(Vault("https://github.com/a/b#" + base64.urlsafe_b64encode(k).decode().rstrip("=")).seal("role", "1")).decode()
+    open(p, "wb").write(v.seal("config", json.dumps(c))); commit(a); print("EDU-" + "-".join(code[i:i + 5] for i in range(0, 20, 5)))
+
 def app(v, a):
-    b = open(a.app, "rb").read(); src = open(os.path.join(ROOT, "src", "Update.cs"), encoding="utf-8").read(); new = re.search(r'AppVer = "([\d.]+)"', src)[1]
+    b = pack(open(a.app, "rb").read(), a.link.strip()); src = open(os.path.join(ROOT, "src", "Update.cs"), encoding="utf-8").read(); new = re.search(r'AppVer = "([\d.]+)"', src)[1]
     if b[:2] != b"MZ" or new.encode("utf-16-le") not in b: sys.exit("File này không phải Edulab.exe bản " + new)
     p = os.path.join(DATA, "app.bin"); o = json.loads(v.open("app", open(p, "rb").read())) if os.path.exists(p) else None
     if o and ver(o["ver"]) >= ver(new): sys.exit(f"GitHub đang có app {o['ver']}. Hãy tăng AppVer trong src/Update.cs.")
@@ -132,18 +148,20 @@ def app(v, a):
     for f in os.listdir(os.path.join(DATA, "a")): os.remove(os.path.join(DATA, "a", f))
     i = secrets.token_hex(12); open(os.path.join(DATA, "a", i + ".bin"), "wb").write(v.seal(i, b))
     open(p, "wb").write(v.seal("app", json.dumps({"ver": new, "blob": i, "sha": hashlib.sha256(b).hexdigest(), "size": len(b), "date": now(), "note": a.note}, ensure_ascii=False))); commit(a)
+    if a.out: open(os.path.join(a.out, "Edulab.exe"), "wb").write(b)
     print("Đã đăng app " + new + ". Mọi máy sẽ tự cập nhật.")
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--link", default=os.environ.get("EDULAB_LINK")); ap.add_argument("--file"); ap.add_argument("--note", default="")
     ap.add_argument("--title", help="tên thư mục hiển thị trong app, ví dụ: 01 AI Agent"); ap.add_argument("--size", choices=["auto", "nho", "lon"], default="auto"); ap.add_argument("--out", help="thư mục lưu file đã đánh số")
-    ap.add_argument("--guides", metavar="FILE.json", help="cập nhật phần giới thiệu các AI"); ap.add_argument("--template", metavar="THU_MUC"); ap.add_argument("--museum", metavar="THU_MUC"); ap.add_argument("--app", metavar="Edulab.exe"); ap.add_argument("--newkey", metavar="CHU/REPO"); ap.add_argument("--list", action="store_true"); ap.add_argument("--no-push", action="store_true")
+    ap.add_argument("--guides", metavar="FILE.json", help="cập nhật phần giới thiệu các AI"); ap.add_argument("--template", metavar="THU_MUC"); ap.add_argument("--museum", metavar="THU_MUC"); ap.add_argument("--app", metavar="Edulab.exe"); ap.add_argument("--pack", metavar="Edulab.exe", help="gắn link vào exe rồi lưu ở --out, không đăng"); ap.add_argument("--admincode", action="store_true", help="tạo mã admin mới"); ap.add_argument("--newkey", metavar="CHU/REPO"); ap.add_argument("--list", action="store_true"); ap.add_argument("--no-push", action="store_true")
     a = ap.parse_args()
     if a.newkey:
         if os.path.exists(os.path.join(DATA, "index.bin")): sys.exit("Repo đã có dữ liệu mã hóa bằng khóa cũ. Tạo khóa mới sẽ làm mất quyền đọc các bản đó.")
         print(f"https://github.com/{a.newkey}#" + base64.urlsafe_b64encode(secrets.token_bytes(32)).decode().rstrip("=")); return
     v = Vault(a.link); p = os.path.join(DATA, "index.bin")
+    if a.pack: open(os.path.join(a.out or ".", "Edulab.exe"), "wb").write(pack(open(a.pack, "rb").read(), a.link.strip())); return
     if not a.no_push and git("remote"): git("pull", "--rebase", "--quiet")
     idx = json.loads(v.open("index", open(p, "rb").read())) if os.path.exists(p) else {"format": 1, "ais": []}
     if a.guides:
@@ -155,6 +173,7 @@ def main():
     if a.template: return template(v, a)
     if a.museum: return museum(v, a)
     if a.app: return app(v, a)
+    if a.admincode: return admincode(v, a)
     if a.list or not a.file:
         for x in idx["ais"]: print(x["num"], x["key"], "v" + x["versions"][-1]["v"], x["versions"][-1]["note"], sep="  ")
         return

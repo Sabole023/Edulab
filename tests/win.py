@@ -19,7 +19,7 @@ def make(v):
 repo = j(T, "w", "Sabole023", "kho", "HEAD"); os.makedirs(repo); g = lambda *a: subprocess.run(["git", "-C", repo, *a], check=True, capture_output=True); g("init", "-q"); g("config", "user.email", "t@t"); g("config", "user.name", "t"); shutil.copytree(j(R, "tools"), j(repo, "tools"))
 def pub(*a, link=""): r = subprocess.run([sys.executable, j(repo, "tools", "publish.py"), *a], capture_output=True, text=True, env={**os.environ, "EDULAB_LINK": link}); print(r.stdout, r.stderr[-400:]); return r.stdout.strip()
 link = pub("--newkey", "Sabole023/kho")
-def release(v): x = make(v); shutil.rmtree(j(repo, "src"), ignore_errors=True); shutil.copytree(j(T, "s" + v, "src"), j(repo, "src")); pub("--app", x, "--note", "thử", "--no-push", link=link); return sha(x)
+def release(v): x = make(v); shutil.rmtree(j(repo, "src"), ignore_errors=True); shutil.copytree(j(T, "s" + v, "src"), j(repo, "src")); o = j(T, "o" + v); os.makedirs(o); pub("--app", x, "--note", "thử", "--no-push", "--out", o, link=link); return sha(j(o, "Edulab.exe"))
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s, *a): pass
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=j(T, "w"))); threading.Thread(target=srv.serve_forever, daemon=True).start(); raw = f"http://127.0.0.1:{srv.server_port}"
@@ -31,6 +31,10 @@ ok(until(lambda: not os.path.exists(app + ".old"), 100), "dọn file bản cũ")
 subprocess.Popen([app]); ok(until(lambda: "Edulab" in ps("(Get-Process msedge -ErrorAction SilentlyContinue).MainWindowTitle").split("\n"), 40), "mở cửa sổ từ bản mới")
 h2 = release("9.2"); ps("Stop-Process -Name Edulab"); time.sleep(1); ps("Stop-Process -Name msedge -Force"); time.sleep(2); subprocess.Popen([app, "--data", j(T, "d"), "--raw", raw]); ok(until(lambda: glob.glob(j(T, "d", "update", "*.exe")) and any(sha(x) == h2 for x in glob.glob(j(T, "d", "update", "*.exe"))), 60), "tải sẵn bản 9.2")
 time.sleep(8); ok(sha(app) == h1, "cửa sổ đang mở thì chưa thay"); ps("Stop-Process -Name msedge -Force"); ok(until(lambda: sha(app) == h2, 70), "đóng cửa sổ thì tự thay"); time.sleep(4); ok(len(pids()) == 1, "app vẫn chạy"); ps("Stop-Process -Name Edulab")
+# máy mới chỉ có file exe đã gắn link
+nw = j(T, "may moi"); os.makedirs(nw); pub("--pack", j(R, "dist", "Edulab.exe"), "--out", nw, link=link); q = subprocess.Popen([j(nw, "Edulab.exe"), "--headless", "--data", j(T, "d3"), "--port", "47812", "--token", "t", "--raw", raw, "--exe", j(T, "x.exe")])
+def st(): return json.load(urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:47812/api/state", b"{}", {"X-Key": "t"})))
+ok(until(st, 30), "file exe đã gắn link chạy được"); s = st(); print(s["defaults"]); ok(s["linked"] and not s["setup"] and not s["admin"] and s["link"] is None and "TRAINED" not in s["defaults"]["root"], "sẵn link, thư mục mặc định trung tính"); q.kill()
 # bảo tàng trong Edge
 from playwright.sync_api import sync_playwright
 md = j(T, "m"); os.makedirs(md); [open(j(md, f), "wb").write(b"x" + f.encode()) for f in ("a.bin", "t.webp")]; json.dump({"hall": [[c, 0, 1, 0] for c in "ABCD"], "tw": 1, "th": 1, "thumbs": "t.webp", "cover": "t.webp", "looks": [{"ch": c, "name": ["x"] * 3, "file": "a.bin"} for c in "ABCD"], "friends": [], "scenes": []}, open(j(md, "museum.json"), "w")); pub("--museum", md, "--no-push", link=link)

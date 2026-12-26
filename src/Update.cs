@@ -15,7 +15,7 @@ namespace Edulab
     // Ba việc chạy nền: tải bản app mới, tự đăng bản AI mới, và dữ liệu của bảo tàng.
     public partial class Engine
     {
-        public const string AppVer = "0.5";
+        public const string AppVer = "0.6";
 
         // ---------- App tự cập nhật ----------
         public AppRel AppNew;            // bản mới đã tải xong, chờ thay

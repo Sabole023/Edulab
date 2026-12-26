@@ -17,7 +17,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Edulab")]
 [assembly: AssemblyProduct("Edulab")]
-[assembly: AssemblyVersion("0.5.0.0")]
+[assembly: AssemblyVersion("0.6.0.0")]
 
 namespace Edulab
 {
@@ -124,12 +124,12 @@ namespace Edulab
                     lock (e.Gate)
                     {
                         if (G(q, "rev") == e.Rev.ToString()) return new { rev = e.Rev, same = true };
-                        return new Raw { s = js.Serialize(new { rev = e.Rev, setup = e.S.setup, root = e.S.root, downloads = e.S.downloads, source = e.S.source, auto = e.S.auto, watch = e.S.watch, startup = sh.Startup,
-                            ais = e.S.ais, log = e.S.log, notes = e.S.notes, pages = e.Pages, tdir = e.S.tdir, pdir = e.S.pdir, template = e.S.template, admin = e.IsAdmin, publisher = e.CanPublish, askRole = e.S.askRole && !Entered, lang = e.S.lang, theme = e.S.theme, nick = e.S.nick, askNext = e.S.askRole, job = e.Job, repo = e.RepoUrl, board = e.B, requests = e.Requests, inbox = e.InboxReady, inboxName = e.CanPublish ? e.InboxName : "", adminCode = e.HasAdminCode, remote = e.RemoteState, remoteArgs = e.RemoteArgs, remoteBad = e.RemoteBad, checking = e.Checking, lastCheck = e.LastCheck, app = Engine.AppVer, autoApp = e.S.autoApp, autoPub = e.S.autoPub, appNew = e.AppNew != null && e.AppBlocked != e.AppNew.ver ? e.AppNew.ver : null, museum = e.Mu == null ? null : new { k = view, cover = e.Mu.cover, looks = e.Mu.looks.Count, names = e.Mu.looks.Select(x => x.ch).Distinct() }, defaults = new { root = Program.DefaultRoot(), downloads = Program.Downloads(), source = Program.LinkFile() } }) };
+                        return new Raw { s = js.Serialize(new { rev = e.Rev, setup = e.S.setup, root = e.S.root, downloads = e.S.downloads, linked = e.S.source != "", link = Program.Link() == "" ? e.S.source : null, auto = e.S.auto, watch = e.S.watch, startup = sh.Startup,
+                            ais = e.S.ais, log = e.S.log, notes = e.S.notes, pages = e.Pages, tdir = e.S.tdir, pdir = e.S.pdir, template = e.S.template, admin = e.IsAdmin, publisher = e.CanPublish, askRole = e.S.askRole && !Entered, lang = e.S.lang, theme = e.S.theme, nick = e.S.nick, askNext = e.S.askRole, job = e.Job, repo = e.IsAdmin ? e.RepoUrl : "", inboxBad = e.InboxBad, board = e.B, requests = e.Requests, inbox = e.InboxReady, inboxName = e.CanPublish ? e.InboxName : "", adminCode = e.HasAdminCode, remote = e.RemoteState, remoteArgs = e.RemoteArgs, remoteBad = e.RemoteBad, checking = e.Checking, lastCheck = e.LastCheck, app = Engine.AppVer, autoApp = e.S.autoApp, autoPub = e.S.autoPub, appNew = e.AppNew != null && e.AppBlocked != e.AppNew.ver ? e.AppNew.ver : null, museum = e.Mu == null ? null : new { k = view, cover = e.Mu.cover, looks = e.Mu.looks.Count, names = e.Mu.looks.Select(x => x.ch).Distinct() }, defaults = new { root = Program.DefaultRoot(), downloads = Program.Downloads() } }) };
                     }
                 case "scan": return new { ais = e.Preview(G(q, "root").Trim().Trim('"')), exists = Directory.Exists(G(q, "root").Trim().Trim('"')) };
                 case "pick": return new { path = sh.Pick(G(q, "title"), G(q, "start")) };
-                case "settings": e.Setup(G(q, "root"), G(q, "downloads"), G(q, "source"), G(q, "tdir"), B(q, "auto"), B(q, "watch")); sh.Startup = B(q, "startup"); check(); return null;
+                case "settings": e.Setup(G(q, "root"), q.ContainsKey("downloads") ? G(q, "downloads") : e.S.downloads != "" ? e.S.downloads : Program.Downloads(), q.ContainsKey("source") ? G(q, "source") : e.S.source, G(q, "tdir"), B(q, "auto"), q.ContainsKey("watch") ? B(q, "watch") : e.S.watch); sh.Startup = B(q, "startup"); check(); return null;
                 case "check": check(); return null;
                 case "import": return e.Import(key, G(q, "name"), G(q, "text"), B(q, "dry"), G(q, "size"));
                 case "save-edit": e.SaveEdit(key, G(q, "size")); return null;
@@ -140,11 +140,11 @@ namespace Edulab
                 case "admin": e.BecomeAdmin(G(q, "code")); check(); return null;
                 case "admin-leave": e.LeaveAdmin(); return null;
                 case "admin-code": return new { code = e.NewAdminCode() };
-                case "inbox": e.SetInbox(G(q, "repo"), G(q, "token")); return null;
+                case "inbox": e.SetInbox(G(q, "repo"), G(q, "token")); check(); return null;
                 case "plan-save": e.PlanSave(id, G(q, "title"), G(q, "text"), G(q, "state"), Ls(q, "ais")); return null;
                 case "plan-delete": e.PlanDelete(id); return null;
                 case "detach": e.Detach(id); return null;
-                case "request": e.SendRequest(G(q, "kind"), G(q, "text"), G(q, "by"), Ls(q, "ais"), Ls(q, "tags"), Atts(q)); return null;
+                case "request": return new { sent = e.SendRequest(G(q, "kind"), G(q, "text"), G(q, "by"), Ls(q, "ais"), Ls(q, "tags"), Atts(q)) };
                 case "request-status": e.RequestStatus(id, G(q, "status")); return null;
                 case "read": e.ReadNotes(id); return null;
                 case "request-save": sh.Reveal(e.AttSave(id)); return null;
@@ -167,7 +167,7 @@ namespace Edulab
                 case "project-create": e.ProjectCreate(G(q, "name"), G(q, "dest")); sh.Reveal(Path.Combine(G(q, "dest").Trim().Trim('"'), G(q, "name").Trim())); return null;
                 case "template-open": sh.Reveal(e.TemplatePath(G(q, "path"))); return null;
                 case "open-repo": sh.Open(e.RepoUrl); return null;
-                case "open-token": sh.Open(G(q, "to") == "repo" ? "https://github.com/new?name=" + Uri.EscapeDataString(e.RepoUrl.Split('/').Last() + "-gop-y") + "&visibility=private" : e.TokenUrl); return null;
+                case "open-token": if (!e.IsAdmin && e.HasAdminCode) throw new UserError("Chỉ admin mới làm được việc này."); sh.Open(G(q, "to") == "repo" ? "https://github.com/new?name=" + Uri.EscapeDataString(e.RepoUrl.Split('/').Last() + "-gop-y") + "&visibility=private" : e.TokenUrl); return null;
                 case "rollback": e.Rollback(key, G(q, "ver")); return null;
                 case "restore": e.Restore(key); return null;
                 case "changes": return e.Changes(key, G(q, "ver"));
@@ -249,9 +249,23 @@ namespace Edulab
             try { using (var k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders")) { object v = k == null ? null : k.GetValue("{374DE290-123F-4565-9164-39C4925E467B}"); if (v != null) return Environment.ExpandEnvironmentVariables(v.ToString()); } } catch (Exception) { }
             return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
         }
-        public static string DefaultRoot() { return Path.Combine(Downloads(), "AI TRAINED", "AI Trained"); }
-        // File edulab.link đặt cạnh app giúp người nhận không phải dán link khi thiết lập.
-        public static string LinkFile() { try { string f = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "edulab.link"); return File.Exists(f) ? File.ReadAllText(f).Trim() : ""; } catch (Exception) { return ""; } }
+        public static string DefaultRoot() { string d = Path.Combine(Downloads(), "AI TRAINED", "AI Trained"); return Directory.Exists(d) ? d : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Edulab", "AI"); }
+        // Bản phát hành mang sẵn link ở cuối file exe (tools/publish.py ghi vào), nên người nhận chỉ cần file exe và không phải dán gì.
+        static string link;
+        public static string Link()
+        {
+            if (link != null) return link; string s = "";
+            try
+            {
+                byte[] b; using (var f = new FileStream(Application.ExecutablePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) { b = new byte[Math.Min(600, f.Length)]; f.Seek(-b.Length, SeekOrigin.End); int n = 0, k; while (n < b.Length && (k = f.Read(b, n, b.Length - n)) > 0) n += k; }
+                int e = b.Length - 10; if (e > 0 && Encoding.ASCII.GetString(b, e + 2, 8) == "EDULINK1") { int n = b[e] + b[e + 1] * 256; if (n <= e) s = Encoding.ASCII.GetString(b, e - n, n); }
+                string p = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "edulab.link"); if (s == "" && File.Exists(p)) s = File.ReadAllText(p).Trim();
+            }
+            catch (Exception) { }
+            return link = Vault.Parse(s) == null ? "" : s;
+        }
+        // Gọi trước khi đọc phần còn lại, lúc file exe chưa bị thay.
+        static void UseLink() { if (Link() != "" && eng.S.source == "") eng.S.source = Link(); }
         static string Seed() { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "edulab.board.json"); }
         static string Arg(string[] a, string n) { int i = Array.IndexOf(a, n); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
 
@@ -265,7 +279,7 @@ namespace Edulab
             {
                 head = true; exe = Arg(args, "--exe") ?? exe;
                 Directory.CreateDirectory(data); eng = new Engine(data); if (Arg(args, "--raw") != null) { eng.RawBase = Arg(args, "--raw"); eng.ApiBase = eng.RawBase + "/api"; }
-                eng.Notify = delegate(Msg t, Msg b) { File.AppendAllText(Path.Combine(data, "shell.log"), "notify " + L10n.T(eng.S.lang, t) + " | " + L10n.T(eng.S.lang, b) + "\n"); }; eng.LoadBoard(Seed()); eng.LoadPages(); eng.LoadMuseum();
+                eng.Notify = delegate(Msg t, Msg b) { File.AppendAllText(Path.Combine(data, "shell.log"), "notify " + L10n.T(eng.S.lang, t) + " | " + L10n.T(eng.S.lang, b) + "\n"); }; UseLink(); eng.LoadBoard(Seed()); eng.LoadPages(); eng.LoadMuseum();
                 srv = new Server(eng, new Recorder(Path.Combine(data, "shell.log")), delegate { kick.Set(); }, int.Parse(Arg(args, "--port") ?? "0"), Arg(args, "--token") ?? Token());
                 Console.WriteLine(srv.Url); Worker(); return 0;
             }
@@ -284,7 +298,7 @@ namespace Edulab
         static void Desk(bool hidden, EventWaitHandle show)
         {
             var ui = new Form { ShowInTaskbar = false }; IntPtr force = ui.Handle;
-            eng = new Engine(data); if (Arg(args0, "--raw") != null) { eng.RawBase = Arg(args0, "--raw"); eng.ApiBase = eng.RawBase + "/api"; } eng.LoadBoard(Seed()); eng.LoadPages(); eng.LoadMuseum(); bye = delegate { ui.BeginInvoke((Action)Application.Exit); };
+            eng = new Engine(data); if (Arg(args0, "--raw") != null) { eng.RawBase = Arg(args0, "--raw"); eng.ApiBase = eng.RawBase + "/api"; } UseLink(); eng.LoadBoard(Seed()); eng.LoadPages(); eng.LoadMuseum(); bye = delegate { ui.BeginInvoke((Action)Application.Exit); };
             srv = new Server(eng, new Desktop(ui), delegate { kick.Set(); }, 0, Token());
             Icon ic; try { ic = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception) { ic = SystemIcons.Application; }
             var tray = new NotifyIcon { Icon = ic, Text = "Edulab", Visible = true };
