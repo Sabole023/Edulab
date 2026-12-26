@@ -29,7 +29,7 @@ namespace Edulab
         public string root = "", downloads = "", source = "", tdir = "", pdir = "";
         public Template template;
         public bool setup, auto = true, watch = true, askRole = true, autoApp = true, autoPub = true;
-        public string lang = "vi", theme = "system", nick = "";
+        public string lang = "vi", theme = "system", nick = "", appSeen = "", appNote = "";
         public List<AI> ais = new List<AI>();
         public List<string> seen = new List<string>();
         public List<LogItem> log = new List<LogItem>();
@@ -358,7 +358,7 @@ namespace Edulab
                 var r = e.Response as HttpWebResponse;
                 if (r != null && r.StatusCode == HttpStatusCode.NotModified) { same = true; return null; }
                 if (r != null && r.StatusCode == HttpStatusCode.NotFound) return null;
-                throw new UserError("Không kết nối được GitHub. App sẽ tự thử lại.");
+                throw new UserError("Không kết nối được máy chủ cập nhật. App sẽ tự thử lại.");
             }
         }
 
@@ -389,7 +389,7 @@ namespace Edulab
                             if (a.pending == null || a.pending.ver != last.v)
                             {
                                 a.pending = new Pending { ver = last.v, blob = last.blob, file = last.file, note = last.note, date = last.date, kind = last.kind, add = last.add, rem = last.rem };
-                                Log(false, "{0}: có v{1} trên GitHub", a.title, last.v); Tell("ai", a.key, M("{0} có bản v{1}", a.title, last.v), M("{0}", last.note ?? "")); Save();
+                                Log(false, "{0}: có bản mới v{1}", a.title, last.v); Tell("ai", a.key, M("{0} có bản v{1}", a.title, last.v), M("{0}", last.note ?? "")); Save();
                             }
                             continue;
                         }
@@ -403,7 +403,7 @@ namespace Edulab
             catch (Exception e)
             {
                 UserError ue = e as UserError;
-                lock (Gate) { RemoteState = ue != null || e is InvalidDataException ? e.Message : "Lỗi khi đọc GitHub: {0}"; RemoteArgs = ue != null ? ue.A : new object[] { e.Message }; RemoteBad = true; etag = null; cached = null; tag2 = null; tcache = null; tag5 = null; tag6 = null; rel = null; }
+                lock (Gate) { RemoteState = ue != null || e is InvalidDataException ? e.Message : "Lỗi khi nhận bản cập nhật: {0}"; RemoteArgs = ue != null ? ue.A : new object[] { e.Message }; RemoteBad = true; etag = null; cached = null; tag2 = null; tcache = null; tag5 = null; tag6 = null; rel = null; }
             }
             finally { lock (Gate) { Checking = false; LastCheck = Now(); Rev++; } }
         }
@@ -421,15 +421,15 @@ namespace Edulab
 
         void Pull(Vault v, string b, RemoteAI r, RemoteVer last, NameInfo n)
         {
-            if (!System.Text.RegularExpressions.Regex.IsMatch(last.blob ?? "", "^[0-9a-f]{24}$")) throw new UserError("Dữ liệu trên GitHub không hợp lệ.");
+            if (!System.Text.RegularExpressions.Regex.IsMatch(last.blob ?? "", "^[0-9a-f]{24}$")) throw new UserError("Bản cập nhật không hợp lệ.");
             bool x; string nt = null, t; byte[] raw = Get(b + last.blob + ".bin", ref nt, out x);
-            if (raw == null) throw new UserError("GitHub chưa đồng bộ xong bản mới, app sẽ thử lại."); t = v.Open(last.blob, raw);
+            if (raw == null) throw new UserError("Bản mới chưa sẵn sàng, app sẽ thử lại."); t = v.Open(last.blob, raw);
             if (Txt.Sha(t) != last.sha) throw new UserError("File tải về không khớp mã kiểm tra, app sẽ tải lại.");
             lock (Gate)
             {
                 AI a = Ensure(n, r.title); string from = a.ver;
                 Install(a, Ver.Parse(last.v), Names.Build(a.prefix, Ver.Parse(last.v), n.Desc, n.Ext), t, new Hist { note = last.note, date = last.date, src = "github", kind = last.kind, add = last.add, rem = last.rem });
-                Merge(a, r); a.lastRemote = last.v; a.pubSha = last.sha; Told(a, from, "từ GitHub"); Save();
+                Merge(a, r); a.lastRemote = last.v; a.pubSha = last.sha; Told(a, from, "tự động"); Save();
             }
         }
 

@@ -97,7 +97,6 @@ Bạn gửi	You send	你发送
 Bạn muốn làm gì?	What do you want to do?	你想做什么？
 Câu hỏi hay gặp	Common questions	常见问题
 Chưa có hướng dẫn	No guide yet	暂无教程
-Hướng dẫn sẽ hiện khi app nhận được dữ liệu từ GitHub.	The guide appears once the app receives data from GitHub.	应用从 GitHub 获取数据后，教程会显示在这里。
 Chọn việc bạn muốn làm để xem hướng dẫn từng bước bằng hình.	Pick a job to see an illustrated step by step guide.	选择你要做的事，查看图文分步教程。
 Mở AI này	Open this AI	打开此 AI
 Dùng Edulab	Using Edulab	使用 Edulab
@@ -119,7 +118,6 @@ Còn {0} mục nữa trong thư mục.	{0} more items in the folder.	文件夹�
 2. Tạo một khóa chỉ chọn kho đó, cho Contents quyền Read and write.	2. Create a token for that repository only, with Contents set to Read and write.	2. 创建仅限该仓库的密钥，并将 Contents 设为 Read and write。
 AI liên quan	Related AIs	相关 AI
 AI này chưa có phần giới thiệu.	This AI has no introduction yet.	这个 AI 还没有介绍。
-AI sẽ tự xuất hiện khi có bản đầu tiên trên GitHub.	AIs appear here once the first version is on GitHub.	GitHub 上有首个版本后，AI 会自动出现。
 AI đã train	Trained AIs	已训练的 AI
 Admin chưa mở mục góp ý.	The admin has not opened feedback yet.	管理员尚未开启反馈。
 App chạy nền ở khay hệ thống để báo khi có bản mới.	Runs in the system tray and tells you about new versions.	在系统托盘后台运行，有新版本时提醒你。
@@ -183,8 +181,6 @@ Dùng lại bản cũ	Older version reused	沿用旧版本
 Dùng lại bản này	Use this version	使用此版本
 Dùng và phiên bản	Use and versions	使用与版本
 Dạng EDU-XXXXX-XXXXX-XXXXX-XXXXX, do admin chính tạo trong Cài đặt.	Looks like EDU-XXXXX-XXXXX-XXXXX-XXXXX. The main admin creates it in Settings.	格式为 EDU-XXXXX-XXXXX-XXXXX-XXXXX，由主管理员在设置中生成。
-Dữ liệu trên GitHub không hợp lệ.	The data on GitHub is not valid.	GitHub 上的数据无效。
-Dữ liệu trên GitHub không đúng định dạng.	The data on GitHub has the wrong format.	GitHub 上的数据格式不正确。
 Edulab đã tắt. Hãy mở lại app.	Edulab has closed. Open the app again.	Edulab 已关闭，请重新打开应用。
 Phiên này đã hết. Đóng cửa sổ rồi mở lại Edulab.	This session has ended. Close the window and open Edulab again.	此会话已结束，请关闭窗口后重新打开 Edulab。
 File	Files	文件
@@ -202,9 +198,6 @@ Folder giống hệt bản trên GitHub.	The folder matches the version on GitHu
 Folder mẫu dùng chung cho dự án. Khi admin cập nhật, máy của mọi người tự nhận bản mới.	A shared folder of project templates. When the admin updates it, everyone gets the new version.	项目共用的模板文件夹。管理员更新后，所有人的电脑会自动收到新版本。
 Ghi chú	Note	备注
 Giao diện	Appearance	外观
-GitHub báo lỗi {0}. Hãy thử lại sau.	GitHub returned error {0}. Try again later.	GitHub 返回错误 {0}，请稍后重试。
-GitHub chưa đồng bộ xong bản mới, app sẽ thử lại.	GitHub is still syncing the new version. The app will try again.	GitHub 尚未同步完新版本，应用将重试。
-GitHub chưa đồng bộ xong template, app sẽ thử lại.	GitHub is still syncing the template. The app will try again.	GitHub 尚未同步完模板，应用将重试。
 GitHub đã có đúng bản này.	GitHub already has this version.	GitHub 上已有此版本。
 Giới thiệu	About	介绍
 Góc máy	Camera angle	机位
@@ -244,7 +237,6 @@ Kho này chưa có mã admin nào.	This repository has no admin code yet.	此仓
 Khóa của kho góp ý	Feedback repository token	反馈仓库密钥
 Khóa này ghi được cả vào kho chính. Hãy tạo khóa khác chỉ chọn kho góp ý.	This token can also write to the main repository. Create one for the feedback repository only.	此密钥也能写入主仓库，请另建仅限反馈仓库的密钥。
 Khóa này được phát cho mọi máy dùng Edulab để gửi góp ý, nên chỉ được mở đúng kho góp ý.	Every copy of Edulab uses this token to send feedback, so it must open only the feedback repository.	所有 Edulab 都用此密钥提交反馈，因此只能访问反馈仓库。
-Khóa trong đường link không khớp với dữ liệu trên GitHub. Hãy dán lại đúng link.	The key in the link does not match the data on GitHub. Paste the correct link again.	链接中的密钥与 GitHub 上的数据不匹配，请重新粘贴正确的链接。
 Khóa đăng chưa có quyền ghi vào kho này. Khi tạo khóa, chọn đúng kho và cho Contents quyền Read and write.	This token cannot write to the repository. When creating it, pick the right repository and set Contents to Read and write.	此密钥没有该仓库的写入权限。创建时请选择正确的仓库，并将 Contents 设为 Read and write。
 Khóa đăng sai hoặc đã hết hạn. Hãy tạo khóa mới trong Cài đặt.	The token is wrong or has expired. Create a new one in Settings.	密钥错误或已过期，请在设置中创建新的密钥。
 Khôi phục bản gốc	Restore original	恢复原版
@@ -255,8 +247,6 @@ Không có bản nào trước v{0} trên máy để so sánh.	There is no versi
 Không có góp ý nào ở mục này.	No feedback here.	此处没有反馈。
 Không có mô tả	No description	没有说明
 Không hiện lại khi khởi động	Do not show this at startup	启动时不再显示
-Không kết nối được GitHub. App sẽ tự thử lại.	Cannot reach GitHub. The app will try again.	无法连接 GitHub，应用会自动重试。
-Không kết nối được GitHub. Hãy kiểm tra mạng rồi thử lại.	Cannot reach GitHub. Check your connection and try again.	无法连接 GitHub，请检查网络后重试。
 Không mở được thư mục AI: {0}	Cannot open the AI folder: {0}	无法打开 AI 文件夹：{0}
 Không thấy file trong thư mục.	The file is missing from its folder.	文件夹中找不到该文件。
 Không thấy folder này.	This folder was not found.	找不到此文件夹。
@@ -280,7 +270,6 @@ Lệnh và quy trình	Commands and workflow	命令与流程
 Lịch sử	History	历史
 Lỗi	Bug	错误
 Lỗi khi kiểm tra: {0}	Error while checking: {0}	检查时出错：{0}
-Lỗi khi đọc GitHub: {0}	Error reading GitHub: {0}	读取 GitHub 时出错：{0}
 Lời thoại	Dialogue	台词
 Máy bạn không có file của v{0}.	This computer does not have the file for v{0}.	本机没有 v{0} 的文件。
 Máy này chưa có khóa đăng.	This computer has no publishing rights.	本机没有发布权限。
@@ -340,7 +329,6 @@ Sửa tay trong thư mục	Edited by hand in the folder	在文件夹中手动修
 Sửa thay đổi sắp tới	Edit upcoming change	编辑即将推出的更改
 Sửa ít	Small edit	小修改
 Template sẽ tự xuất hiện khi admin đăng lên.	The template appears once the admin publishes it.	管理员发布后，模板会自动出现。
-Template trên GitHub không hợp lệ.	The template on GitHub is not valid.	GitHub 上的模板无效。
 Template đã lên v{0}	Template updated to v{0}	模板已更新到 v{0}
 Template: cập nhật v{0}	Template: updated to v{0}	模板：已更新到 v{0}
 Template: đã đăng v{0} lên GitHub	Template: published v{0} to GitHub	模板：已将 v{0} 发布到 GitHub
@@ -394,7 +382,6 @@ Tắt thì app chỉ báo, bạn tự bấm cập nhật.	When off, the app only
 Tối	Dark	深色
 Tổng dung lượng tối đa 200 MB cho mỗi góp ý.	Up to 200 MB in total per feedback.	每条反馈总大小不超过 200 MB。
 Tổng quan	Overview	概览
-Từ GitHub	From GitHub	来自 GitHub
 Từ thư mục tải về	From Downloads	来自下载文件夹
 Từ vựng và chữ	Vocabulary and text	词汇与文字
 Tự cập nhật AI và template	Update AIs and the template automatically	自动更新 AI 和模板
@@ -418,7 +405,6 @@ bỏ {0} từ	{0} words removed	删除 {0} 词
 không có thay đổi	no changes	没有更改
 thêm {0} từ	{0} words added	新增 {0} 词
 từ Downloads	from Downloads	来自下载文件夹
-từ GitHub	from GitHub	来自 GitHub
 từ bản sửa tay	from a manual edit	来自手动修改
 từ file bạn nạp	from the file you loaded	来自你载入的文件
 {0} AI chưa có trên GitHub	{0} AIs are not on GitHub yet	{0} 个 AI 尚未发布到 GitHub
@@ -439,7 +425,6 @@ từ file bạn nạp	from the file you loaded	来自你载入的文件
 {0} đổi thành {1}	{0} becomes {1}	{0} 改为 {1}
 {0}: GitHub đang có v{1}, mới hơn hoặc trùng số với bản trên máy.	{0}: GitHub has v{1}, which is newer than or the same number as yours.	{0}：GitHub 上为 v{1}，比本机版本新或编号相同。
 {0}: bỏ qua v{1} trong Downloads vì đang dùng v{2}	{0}: skipped v{1} in Downloads because v{2} is in use	{0}：已忽略下载文件夹中的 v{1}，正在使用 v{2}
-{0}: có v{1} trên GitHub	{0}: v{1} is on GitHub	{0}：GitHub 上有 v{1}
 {0}: khôi phục file v{1}	{0}: restored v{1}	{0}：已恢复 v{1}
 {0}: không cài được v{1}. {2}	{0}: could not install v{1}. {2}	{0}：无法安装 v{1}。{2}
 {0}: quay lại v{1} (trước đó v{2})	{0}: went back to v{1} (from v{2})	{0}：已回到 v{1}（之前为 v{2}）
@@ -522,9 +507,6 @@ Máy này chưa hiển thị được phần chuyển động.	This computer can
 Mặt sau	Back view	背面
 Bảo tàng chưa tải xong. Hãy kiểm tra mạng rồi thử lại.	The museum hasn't finished downloading. Check your connection and try again.	博物馆尚未下载完成，请检查网络后重试。
 Không thấy hình này.	This picture wasn't found.	找不到这张图片。
-Khởi động lại để lên {0}	Restart to update to {0}	重启以更新到 {0}
-Bản mới đã tải xong. Đóng cửa sổ thì app cũng tự cập nhật.	The new version is downloaded. It also installs by itself once you close the window.	新版本已下载。关闭窗口后也会自动更新。
-Edulab đang mở lại	Edulab is reopening	Edulab 正在重新打开
 Chưa cập nhật được. Xem lý do trong Nhật ký ở Cài đặt.	Couldn't update. See the reason in the log in Settings.	更新失败，原因请查看设置中的日志。
 Tự cập nhật ứng dụng	Update the app automatically	自动更新应用
 Khi có bản Edulab mới, app tự tải về và thay lúc cửa sổ đang đóng.	When a new Edulab is out, the app downloads it and installs it while the window is closed.	有新版 Edulab 时，应用会自动下载，并在窗口关闭时完成更新。
@@ -564,3 +546,23 @@ Khóa được Windows mã hóa trên máy này và không hiện lại.	Windows
 Khóa GitHub	GitHub token	GitHub 密钥
 Đã nối GitHub	GitHub is connected	已连接 GitHub
 Các máy khác chưa nhận được khóa đăng: {0}	Other computers couldn't receive the publishing token: {0}	其他电脑未能获得发布密钥：{0}
+Xem ảnh lớn	View larger	查看大图
+Hướng dẫn sẽ hiện khi app nhận xong bản cập nhật đầu tiên.	The guide appears once the app gets its first update.	应用收到首次更新后会显示指南。
+AI sẽ tự xuất hiện khi app nhận xong bản cập nhật đầu tiên.	AIs appear once the app gets its first update.	应用收到首次更新后，AI 会自动出现。
+Bản cập nhật không hợp lệ.	The update is not valid.	更新数据无效。
+Bản cập nhật không đúng định dạng.	The update has the wrong format.	更新数据格式不正确。
+Máy chủ cập nhật báo lỗi {0}. Hãy thử lại sau.	The update server returned error {0}. Try again later.	更新服务器返回错误 {0}，请稍后重试。
+Bản mới chưa sẵn sàng, app sẽ thử lại.	The new version isn't ready yet. The app will try again.	新版本尚未就绪，应用会自动重试。
+Template mới chưa sẵn sàng, app sẽ thử lại.	The new template isn't ready yet. The app will try again.	新模板尚未就绪，应用会自动重试。
+Khóa của app không khớp với bản cập nhật. Hãy xin admin file Edulab mới.	This app can't open the update. Ask the admin for a new Edulab file.	此应用无法打开更新，请向管理员索取新的 Edulab 文件。
+Không kết nối được máy chủ cập nhật. App sẽ tự thử lại.	Can't reach the update server. The app will try again.	无法连接更新服务器，应用会自动重试。
+Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại.	Can't reach the server. Check your connection and try again.	无法连接服务器，请检查网络后重试。
+Lỗi khi nhận bản cập nhật: {0}	Error while getting the update: {0}	获取更新时出错：{0}
+Template mới không hợp lệ.	The new template is not valid.	新模板无效。
+Bản cập nhật tự động	Automatic update	自动更新
+tự động	automatically	自动
+{0}: có bản mới v{1}	{0}: v{1} is available	{0}：有新版本 v{1}
+Edulab đã lên {0}	Edulab is now {0}	Edulab 已更新到 {0}
+App đã tự cập nhật xong.	The app updated itself.	应用已自动更新完成。
+Bản mới đã tải xong. App tự thay khi bạn rảnh tay, hoặc bấm để thay ngay.	The new version is ready. The app switches when you are idle, or click to do it now.	新版本已就绪。应用会在你空闲时自动切换，也可点击立即更新。
+Cập nhật lên {0} ngay	Update to {0} now	立即更新到 {0}

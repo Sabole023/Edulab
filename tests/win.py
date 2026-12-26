@@ -30,7 +30,12 @@ ok(until(lambda: sha(app) == h1, 60), "chạy nền thì tự thay file app bằ
 ok(until(lambda: not os.path.exists(app + ".old"), 100), "dọn file bản cũ")
 subprocess.Popen([app]); ok(until(lambda: "Edulab" in ps("(Get-Process msedge -ErrorAction SilentlyContinue).MainWindowTitle").split("\n"), 40), "mở cửa sổ từ bản mới")
 h2 = release("9.2"); ps("Stop-Process -Name Edulab"); time.sleep(1); ps("Stop-Process -Name msedge -Force"); time.sleep(2); subprocess.Popen([app, "--data", j(T, "d"), "--raw", raw]); ok(until(lambda: glob.glob(j(T, "d", "update", "*.exe")) and any(sha(x) == h2 for x in glob.glob(j(T, "d", "update", "*.exe"))), 60), "tải sẵn bản 9.2")
-time.sleep(8); ok(sha(app) == h1, "cửa sổ đang mở thì chưa thay"); ps("Stop-Process -Name msedge -Force"); ok(until(lambda: sha(app) == h2, 70), "đóng cửa sổ thì tự thay"); time.sleep(4); ok(len(pids()) == 1, "app vẫn chạy"); ps("Stop-Process -Name Edulab")
+time.sleep(8); ok(sha(app) == h1, "cửa sổ đang mở thì chưa thay"); ps("Stop-Process -Name msedge -Force"); ok(until(lambda: sha(app) == h2, 70), "đóng cửa sổ thì tự thay"); time.sleep(4); ok(len(pids()) == 1, "app vẫn chạy")
+# cửa sổ đang mở mà không ai dùng: tự thay, cửa sổ cũ nối tiếp vào bản mới
+h3 = release("9.3"); ps("Stop-Process -Name Edulab"); time.sleep(1); subprocess.Popen([app, "--data", j(T, "d"), "--raw", raw])
+edge = lambda: re.findall(r"--app=\"?http://127\.0\.0\.1:(\d+)", ps("(Get-CimInstance Win32_Process -Filter \"Name='msedge.exe'\").CommandLine")); listen = lambda: ps("(Get-NetTCPConnection -State Listen -OwningProcess (Get-Process Edulab).Id).LocalPort").split(); win = lambda: ps("(Get-Process msedge -ErrorAction SilentlyContinue | Where-Object MainWindowTitle -eq 'Edulab').Id")
+ok(until(lambda: win(), 40), "cửa sổ mở"); w0, o0 = win(), pids(); ok(until(lambda: sha(app) == h3, 240), "để yên cửa sổ thì app tự thay"); ok(until(lambda: len(pids()) == 1 and pids() != o0, 40), "bản mới chạy lên"); time.sleep(8); print(edge(), listen(), w0, win())
+ok(win() == w0 and set(edge()) & set(listen()), "cửa sổ cũ còn nguyên và nối đúng vào bản mới"); st3 = json.load(open(j(T, "d", "state.json"), encoding="utf-8")); ok(st3["appSeen"] == "9.3" and st3["notes"][0]["title"] == "Edulab đã lên {0}", "có báo đã tự cập nhật"); ps("Stop-Process -Name Edulab"); ps("Stop-Process -Name msedge -Force")
 # máy mới chỉ có file exe đã gắn link
 nw = j(T, "may moi"); os.makedirs(nw); pub("--pack", j(R, "dist", "Edulab.exe"), "--out", nw, link=link); q = subprocess.Popen([j(nw, "Edulab.exe"), "--headless", "--data", j(T, "d3"), "--port", "47812", "--token", "t", "--raw", raw, "--exe", j(T, "x.exe")])
 def st(): return json.load(urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:47812/api/state", b"{}", {"X-Key": "t"})))

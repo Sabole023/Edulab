@@ -15,7 +15,7 @@ namespace Edulab
     // Ba việc chạy nền: tải bản app mới, tự đăng bản AI mới, và dữ liệu của bảo tàng.
     public partial class Engine
     {
-        public const string AppVer = "0.6";
+        public const string AppVer = "0.7";
 
         // ---------- App tự cập nhật ----------
         public AppRel AppNew;            // bản mới đã tải xong, chờ thay
@@ -51,13 +51,15 @@ namespace Edulab
                 if (File.Exists(old)) File.Delete(old);
                 File.Move(exe, old);
                 try { File.Copy(f, exe); } catch (Exception) { if (File.Exists(exe)) File.Delete(exe); File.Move(old, exe); throw; }
-                lock (Gate) { Log(false, "Edulab: đã cập nhật lên {0}", AppNew.ver); Save(); } return true;
+                lock (Gate) { S.appNote = AppNew.note ?? ""; Log(false, "Edulab: đã cập nhật lên {0}", AppNew.ver); Save(); } return true;
             }
             catch (Exception x)
             {
                 lock (Gate) { AppBlocked = AppNew.ver; Log(true, "Chưa cập nhật được Edulab: {0}", x.Message); Save(); } return false;
             }
         }
+        // Lần chạy đầu của bản mới: báo cho người dùng biết app vừa tự cập nhật.
+        public void Welcome() { lock (Gate) { if (S.appSeen == AppVer) return; if (S.setup) Tell("app", "", M("Edulab đã lên {0}", AppVer), S.appNote == "" ? M("App đã tự cập nhật xong.") : M("{0}", S.appNote)); S.appSeen = AppVer; S.appNote = ""; Save(); } }
         public static void DropOld(string exe) { try { if (File.Exists(exe + ".old")) File.Delete(exe + ".old"); } catch (Exception) { } }
 
         // ---------- Tự đăng lên GitHub ----------
@@ -106,7 +108,7 @@ namespace Edulab
             MFile f = m.files.FirstOrDefault(x => x.blob == id); if (f == null || !Regex.IsMatch(id, "^[0-9a-f]{24}$")) throw new UserError("Không thấy hình này.");
             string p = Path.Combine(MuDir, id + ".bin"); try { if (File.Exists(p)) { byte[] c = File.ReadAllBytes(p); if (c.Length == f.size && Txt.Sha(c) == f.sha) return c; } } catch (IOException) { }
             Vault v = Vault.Parse(S.source); if (v == null) throw new UserError("Chưa có link GitHub. Mở Cài đặt để dán link.");
-            string t = null; bool s; byte[] raw = Get(RawBase + "/" + v.Owner + "/" + v.Repo + "/HEAD/data/m/" + id + ".bin", ref t, out s); if (raw == null) throw new UserError("GitHub chưa đồng bộ xong bản mới, app sẽ thử lại.");
+            string t = null; bool s; byte[] raw = Get(RawBase + "/" + v.Owner + "/" + v.Repo + "/HEAD/data/m/" + id + ".bin", ref t, out s); if (raw == null) throw new UserError("Bản mới chưa sẵn sàng, app sẽ thử lại.");
             byte[] d = v.OpenBytes(id, raw); if (Txt.Sha(d) != f.sha) throw new UserError("File tải về không khớp mã kiểm tra, app sẽ tải lại.");
             lock (muGate) { string q = p + "." + Txt.NewId(); File.WriteAllBytes(q, d); try { if (File.Exists(p)) File.Delete(p); File.Move(q, p); } catch (IOException) { try { File.Delete(q); } catch (IOException) { } } }
             return d;

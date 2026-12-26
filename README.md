@@ -25,6 +25,8 @@ python3 tools/publish.py --app dist/Edulab.exe --note "Có gì mới"  # tăng A
 
 App nhận bản mới trong khoảng 5 phút. Từ 0.5, app cũng tự thay chính nó bằng bản mới khi cửa sổ đang đóng, và máy admin tự đăng phiên bản mới của các AI đã có trên GitHub.
 
+Từ 0.7, cửa sổ đang mở mà không ai dùng thì app cũng tự thay và cửa sổ nối tiếp vào bản mới.
+
 Từ 0.6, `publish.py --app` gắn sẵn link vào file exe, nên người nhận chỉ cần file đó. `publish.py --admincode` tạo mã admin; kho chỉ lưu một ô đã mã hóa bằng chính mã này.
 
 ## Bảo tàng

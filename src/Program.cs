@@ -17,7 +17,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Edulab")]
 [assembly: AssemblyProduct("Edulab")]
-[assembly: AssemblyVersion("0.6.0.0")]
+[assembly: AssemblyVersion("0.7.0.0")]
 
 namespace Edulab
 {
@@ -29,6 +29,7 @@ namespace Edulab
         readonly TcpListener l; readonly string token, view = Txt.NewId() + Txt.NewId(); readonly Engine e; readonly IShell sh; readonly Action check;
         readonly JavaScriptSerializer js = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
         public int Port;
+        public string Key { get { return token; } }
         public string Url { get { return "http://127.0.0.1:" + Port + "/?k=" + token; } }
 
         public Server(Engine engine, IShell shell, Action checkNow, int port, string tok)
@@ -280,7 +281,7 @@ namespace Edulab
                 head = true; exe = Arg(args, "--exe") ?? exe;
                 Directory.CreateDirectory(data); eng = new Engine(data); if (Arg(args, "--raw") != null) { eng.RawBase = Arg(args, "--raw"); eng.ApiBase = eng.RawBase + "/api"; }
                 eng.Notify = delegate(Msg t, Msg b) { File.AppendAllText(Path.Combine(data, "shell.log"), "notify " + L10n.T(eng.S.lang, t) + " | " + L10n.T(eng.S.lang, b) + "\n"); }; UseLink(); eng.LoadBoard(Seed()); eng.LoadPages(); eng.LoadMuseum();
-                srv = new Server(eng, new Recorder(Path.Combine(data, "shell.log")), delegate { kick.Set(); }, int.Parse(Arg(args, "--port") ?? "0"), Arg(args, "--token") ?? Token());
+                srv = new Server(eng, new Recorder(Path.Combine(data, "shell.log")), delegate { kick.Set(); }, int.Parse(Arg(args, "--port") ?? "0"), Arg(args, "--token") ?? Token()); eng.Welcome();
                 Console.WriteLine(srv.Url); Worker(); return 0;
             }
             bool first; using (var mx = new Mutex(true, "Edulab.One", out first))
@@ -299,7 +300,10 @@ namespace Edulab
         {
             var ui = new Form { ShowInTaskbar = false }; IntPtr force = ui.Handle;
             eng = new Engine(data); if (Arg(args0, "--raw") != null) { eng.RawBase = Arg(args0, "--raw"); eng.ApiBase = eng.RawBase + "/api"; } UseLink(); eng.LoadBoard(Seed()); eng.LoadPages(); eng.LoadMuseum(); bye = delegate { ui.BeginInvoke((Action)Application.Exit); };
-            srv = new Server(eng, new Desktop(ui), delegate { kick.Set(); }, 0, Token());
+            // Vừa tự cập nhật lúc cửa sổ đang mở: dùng lại đúng cổng và mã phiên cũ để cửa sổ đó nối tiếp, người dùng không phải mở lại gì.
+            bool keep = false; string port = Arg(args0, "--port"), tok = Arg(args0, "--token");
+            for (int i = 0; port != null && tok != null && !keep && i < 20; i++) try { srv = new Server(eng, new Desktop(ui), delegate { kick.Set(); }, int.Parse(port), tok); keep = true; } catch (SocketException) { Thread.Sleep(250); }
+            if (!keep) srv = new Server(eng, new Desktop(ui), delegate { kick.Set(); }, 0, Token());
             Icon ic; try { ic = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception) { ic = SystemIcons.Application; }
             var tray = new NotifyIcon { Icon = ic, Text = "Edulab", Visible = true };
             var menu = new ContextMenuStrip();
@@ -311,11 +315,12 @@ namespace Edulab
             tray.BalloonTipClicked += delegate { OpenWindow(); };
             eng.Notify = delegate(Msg t, Msg b) { string x = L10n.T(eng.S.lang, t), y = L10n.T(eng.S.lang, b); ui.BeginInvoke((Action)delegate { tray.ShowBalloonTip(8000, x, y.Trim().Length == 0 ? " " : y, ToolTipIcon.Info); }); };
             menu.Opening += delegate { menu.Items[0].Text = L10n.T(eng.S.lang, Engine.M("Mở Edulab")); menu.Items[1].Text = L10n.T(eng.S.lang, Engine.M("Kiểm tra cập nhật")); menu.Items[2].Text = L10n.T(eng.S.lang, Engine.M("Thoát")); };
+            keep = keep && Window() != IntPtr.Zero; if (keep) hidden = true; eng.Welcome();
             if (!hidden || !eng.S.setup) opening = DateTime.UtcNow;
             var w = new Thread(Worker); w.IsBackground = true; w.Start();
             var a = new Thread((ThreadStart)delegate { while (show.WaitOne()) ui.BeginInvoke((Action)OpenWindow); }); a.IsBackground = true; a.Start();
             // Chỉ có một Edulab chạy, nên cửa sổ còn lại từ lần trước là cửa sổ đã mất kết nối.
-            for (int i = 0; i < 25 && Window() != IntPtr.Zero; i++) { if (i % 8 == 4) PostMessage(Window(), 0x10, IntPtr.Zero, IntPtr.Zero); Thread.Sleep(150); }
+            for (int i = 0; !keep && i < 25 && Window() != IntPtr.Zero; i++) { if (i % 8 == 4) PostMessage(Window(), 0x10, IntPtr.Zero, IntPtr.Zero); Thread.Sleep(150); }
             if (!hidden || !eng.S.setup) OpenWindow();
             Application.Run(); tray.Dispose();
         }
@@ -327,6 +332,7 @@ namespace Edulab
         {
             string a = (open ? "" : "--tray ") + "--wait " + Process.GetCurrentProcess().Id;
             if (head) { File.AppendAllText(Path.Combine(data, "shell.log"), "restart " + a.Split(' ')[0] + "\n"); Environment.Exit(0); }
+            if (Window() != IntPtr.Zero) a += " --port " + srv.Port + " --token " + srv.Key;
             for (int i = 1; i < args0.Length; i++) if (args0[i - 1] == "--data" || args0[i - 1] == "--raw") a += " " + args0[i - 1] + " \"" + args0[i] + "\"";
             Process.Start(new ProcessStartInfo(exe, a) { UseShellExecute = false }); bye();
         }

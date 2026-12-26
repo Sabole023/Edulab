@@ -53,7 +53,7 @@ namespace Edulab
                 if (c == 401) throw new UserError("Khóa đăng sai hoặc đã hết hạn. Hãy tạo khóa mới trong Cài đặt.");
                 if (c == 403 || c == 404) throw new UserError("Khóa đăng chưa có quyền ghi vào kho này. Khi tạo khóa, chọn đúng kho và cho Contents quyền Read and write.");
                 if (c == 409 || c == 422) throw new InvalidOperationException("moved");
-                if (c == 0) throw new UserError("Không kết nối được GitHub. Hãy kiểm tra mạng rồi thử lại."); throw new UserError("GitHub báo lỗi {0}. Hãy thử lại sau.", c);
+                if (c == 0) throw new UserError("Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại."); throw new UserError("Máy chủ cập nhật báo lỗi {0}. Hãy thử lại sau.", c);
             }
         }
         Dictionary<string, object> J(string method, string path, object body, string token) { return js.Deserialize<Dictionary<string, object>>(Encoding.UTF8.GetString(Call(method, path, body, token, false))); }
@@ -209,8 +209,8 @@ namespace Edulab
             byte[] d = Get(b + "template.bin", ref tag2, out same); if (!same && d == null) return;
             if (!same) tcache = js.Deserialize<Template>(v.Open("template", d));
             Template t = tcache; if (t == null || t.ver == null || (cur != null && Ver.Parse(t.ver).CompareTo(Ver.Parse(cur.ver)) <= 0)) return;
-            t.dirs = t.dirs ?? new List<string>(); if (t.dirs.Any(x1 => !SafePath(x1)) || t.files.Any(f => !SafePath(f.path) || !Regex.IsMatch(f.blob ?? "", "^[0-9a-f]{24}$"))) throw new UserError("Template trên GitHub không hợp lệ.");
-            ApplyTemplate(t, delegate(TFile f) { string nt = null; byte[] r = Get(b + "t/" + f.blob + ".bin", ref nt, out x); if (r == null) throw new UserError("GitHub chưa đồng bộ xong template, app sẽ thử lại."); return v.OpenBytes(f.blob, r); });
+            t.dirs = t.dirs ?? new List<string>(); if (t.dirs.Any(x1 => !SafePath(x1)) || t.files.Any(f => !SafePath(f.path) || !Regex.IsMatch(f.blob ?? "", "^[0-9a-f]{24}$"))) throw new UserError("Template mới không hợp lệ.");
+            ApplyTemplate(t, delegate(TFile f) { string nt = null; byte[] r = Get(b + "t/" + f.blob + ".bin", ref nt, out x); if (r == null) throw new UserError("Template mới chưa sẵn sàng, app sẽ thử lại."); return v.OpenBytes(f.blob, r); });
             lock (Gate) { TVer l = t.versions.LastOrDefault(); Log(false, "Template: cập nhật v{0}", t.ver); Tell("template", "", M("Template đã lên v{0}", t.ver), M("{0}", l == null ? "" : l.note)); Save(); }
         }
 

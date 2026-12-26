@@ -224,11 +224,11 @@ namespace Edulab
         }
         public byte[] OpenBytes(string name, byte[] d)
         {
-            if (d.Length < 65 || d[0] != 1) throw new InvalidDataException("Dữ liệu trên GitHub không đúng định dạng.");
+            if (d.Length < 65 || d[0] != 1) throw new InvalidDataException("Bản cập nhật không đúng định dạng.");
             int n = d.Length - 32;
             byte[] t = Tag(name, d, n);
             int diff = 0; for (int i = 0; i < 32; i++) diff |= t[i] ^ d[n + i];
-            if (diff != 0) throw new InvalidDataException("Khóa trong đường link không khớp với dữ liệu trên GitHub. Hãy dán lại đúng link.");
+            if (diff != 0) throw new InvalidDataException("Khóa của app không khớp với bản cập nhật. Hãy xin admin file Edulab mới.");
             using (var a = Aes.Create())
             {
                 a.KeySize = 256; a.Mode = CipherMode.CBC; a.Padding = PaddingMode.PKCS7; a.Key = enc; a.IV = d.Skip(1).Take(16).ToArray();

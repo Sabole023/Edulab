@@ -171,14 +171,14 @@ s = until(lambda s: A(s)["ver"] == nv and A(s)["lastRemote"] == nv, "bản mới
 time.sleep(5); ok(all(not x["lastRemote"] for x in api("state")["ais"] if x["key"] in loc) and b"rieng" not in pub("--list", EDULAB_LINK=link).stdout.encode(), "AI chưa từng đăng thì không tự đưa lên")
 # bảo tàng
 md = j(T, "mus"); os.makedirs(md); [open(j(md, f), "wb").write(x) for f, x in (("a.bin", BIN), ("b.webp", b"hinh"), ("t.webp", b"thumb"))]
-W(j(md, "museum.json"), json.dumps({"tw": 1, "th": 1, "thumbs": "t.webp", "cover": "t.webp", "looks": [{"ch": "Leo", "name": ["Thường ngày", "Everyday", "日常"], "file": "a.bin"}], "friends": [{"name": ["Tom"] * 3, "file": "b.webp", "small": {"file": "t.webp"}}], "scenes": []}))
-r = pub("--museum", md, "--no-push", EDULAB_LINK=link); ok("1 trang phục" in r.stdout, "đăng bảo tàng: " + r.stdout + r.stderr[-300:]); ok(BIN not in gi("show", "HEAD:" + gi("ls-tree", "-r", "--name-only", "HEAD", "data/m").decode().split()[0]), "hình trên GitHub đã mã hóa")
+W(j(md, "museum.json"), json.dumps({"tw": 1, "th": 1, "thumbs": "t.webp", "cover": "t.webp", "looks": [{"ch": "Leo", "name": ["Thường ngày", "Everyday", "日常"], "file": "a.bin"}, {"ch": "Leo", "name": ["Mưa"] * 3, "pic": {"file": "b.webp", "w": 3, "h": 4}}], "friends": [{"name": ["Tom"] * 3, "file": "b.webp", "small": {"file": "t.webp"}}], "scenes": []}))
+r = pub("--museum", md, "--no-push", EDULAB_LINK=link); ok("2 trang phục" in r.stdout, "đăng bảo tàng: " + r.stdout + r.stderr[-300:]); ok(BIN not in gi("show", "HEAD:" + gi("ls-tree", "-r", "--name-only", "HEAD", "data/m").decode().split()[0]), "hình trên GitHub đã mã hóa")
 api("check", port=P2); s = until(lambda s: s["museum"], "máy người dùng thấy bảo tàng", port=P2); vk = s["museum"]["k"]
 def web(path, key="", host="localhost", port=P2):
     try:
         r = urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port}{path}", headers={"X-Key": key, "Host": f"{host}:{port}"})); return r.status, r.read(), r.headers
     except urllib.error.HTTPError as e: return e.code, e.read(), e.headers
-ix = json.loads(web("/m/index", vk)[1]); ok(web("/m/" + ix["looks"][0]["blob"], vk)[1] == BIN and os.path.exists(j(T, "data2", "museum", ix["looks"][0]["blob"] + ".bin")), "tải hình khi xem và giữ lại trên máy")
+ix = json.loads(web("/m/index", vk)[1]); ok(web("/m/" + ix["looks"][0]["blob"], vk)[1] == BIN and web("/m/" + ix["looks"][1]["pic"]["blob"], vk)[1] == b"hinh" and os.path.exists(j(T, "data2", "museum", ix["looks"][0]["blob"] + ".bin")), "tải hình khi xem và giữ lại trên máy")
 c, b, hd = web("/museum?k=" + vk); ok(c == 200 and b"class" in b and f"frame-ancestors http://127.0.0.1:{P2}" in hd["Content-Security-Policy"], "trang bảo tàng mở ở tên miền riêng")
 ok([web("/m/index", "sai")[0], web("/museum?k=sai")[0], web("/api/state", vk, "127.0.0.1")[0], web("/api/state", "t", "localhost")[0], web("/m/index", vk, "evil.com")[0], web("/m/../state.json", vk)[0]] == [403, 403, 403, 403, 403, 404], "mã của bảo tàng không mở được phần làm việc")
 # app tự cập nhật
