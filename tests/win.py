@@ -25,7 +25,7 @@ class H(http.server.SimpleHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=j(T, "w"))); threading.Thread(target=srv.serve_forever, daemon=True).start(); raw = f"http://127.0.0.1:{srv.server_port}"
 app = j(T, "Thư mục app", "Edulab.exe"); os.makedirs(os.path.dirname(app)); shutil.copy(j(R, "dist", "Edulab.exe"), app); os.makedirs(j(T, "AI")); os.makedirs(j(T, "d"))
 json.dump({"setup": True, "root": j(T, "AI"), "tdir": j(T, "Mau"), "source": link, "watch": False, "askRole": False}, open(j(T, "d", "state.json"), "w"))
-h1 = release("9.1"); subprocess.Popen([app, "--tray", "--data", j(T, "d"), "--raw", raw]); time.sleep(1); a = pids()
+h1 = release("9.1"); a = [subprocess.Popen([app, "--tray", "--data", j(T, "d"), "--raw", raw]).pid]
 ok(until(lambda: sha(app) == h1, 60), "chạy nền thì tự thay file app bằng bản mới"); ok(until(lambda: len(pids()) == 1 and pids() != a, 40), "bản cũ thoát, đúng một bản mới chạy lên"); b = pids(); time.sleep(8); ok(pids() == b, "bản mới chạy ổn định")
 ok(until(lambda: not os.path.exists(app + ".old"), 100), "dọn file bản cũ")
 subprocess.Popen([app]); ok(until(lambda: "Edulab" in ps("(Get-Process msedge -ErrorAction SilentlyContinue).MainWindowTitle").split("\n"), 40), "mở cửa sổ từ bản mới")
