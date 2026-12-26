@@ -4,7 +4,7 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); T = tempfile.mk
 j = lambda *a: os.path.join(*a); W = lambda p, s: (os.makedirs(os.path.dirname(p), exist_ok=True), open(p, "w", encoding="utf-8", newline="").write(s)); RD = lambda p: open(p, encoding="utf-8", newline="").read()
 import importlib.util as iu0; sp0 = iu0.spec_from_file_location("p0", j(R, "tools/publish.py")); m0 = iu0.module_from_spec(sp0); sp0.loader.exec_module(m0)
 n = 0; procs = []; atexit.register(lambda: [q.kill() for q in procs])
-with socket.socket() as _s, socket.socket() as _u: _s.bind(("127.0.0.1", 0)); _u.bind(("127.0.0.1", 0)); PORT, P2 = _s.getsockname()[1], _u.getsockname()[1]
+with socket.socket() as _s, socket.socket() as _u, socket.socket() as _w: [x.bind(("127.0.0.1", 0)) for x in (_s, _u, _w)]; PORT, P2, P3 = [x.getsockname()[1] for x in (_s, _u, _w)]
 def ok(c, m):
     global n
     if not c:
@@ -113,7 +113,7 @@ api("admin-leave"); ok("chưa có quyền ghi" in api("admin", code="github_pat_
 # mã admin tạo bằng script: có quyền admin trước, nối GitHub sau
 code0 = pub("--admincode", "--no-push", EDULAB_LINK=link).stdout.strip(); ok(re.match(r"EDU(-[A-Z2-9]{5}){4}$", code0) and code0[4:].encode() not in open(j(repo, "data/config.bin"), "rb").read(), "script tạo mã admin")
 ok("không đúng" in api("admin", code="EDU-AAAAA-AAAAA-AAAAA-AAAAA")["error"] and api("admin", code=code0).get("ok"), "nhập mã admin"); s = api("state"); ok(s["admin"] and not s["publisher"] and code0[4:].replace("-", "").encode() not in open(j(T, "data", "admin.bin"), "rb").read(), "có quyền admin khi chưa có khóa đăng, mã lưu dạng mã hóa"); ok("khóa đăng" in api("publish-ai")["error"], "chưa nối GitHub thì chưa đăng được")
-packd = j(T, "đưa bạn bè"); os.makedirs(packd); pub("--pack", j(R, "dist/Edulab.exe"), "--out", packd, EDULAB_LINK=link); exe3 = exe[:-1] + [j(packd, "Edulab.exe")]; P3 = P2 + 1 if P2 + 1 != PORT else P2 + 2; p3 = start("data3", P3, exe=exe3); s = api("state", port=P3)
+packd = j(T, "đưa bạn bè"); os.makedirs(packd); pub("--pack", j(R, "dist/Edulab.exe"), "--out", packd, EDULAB_LINK=link); exe3 = exe[:-1] + [j(packd, "Edulab.exe")]; p3 = start("data3", P3, exe=exe3); s = api("state", port=P3)
 ok(not s["setup"] and s["linked"] and not s["admin"] and s["link"] is None and "Sabole023" not in json.dumps(s) and "github.com" not in json.dumps(s), "chỉ với file exe: đã sẵn link, giao diện không nhận link hay tên GitHub")
 api("settings", port=P3, root=j(T, "máy ba", "AI"), tdir="", auto=True, startup=False); until(lambda s: any(a["ver"] for a in s["ais"]), "người mới bấm Bắt đầu là nhận được AI", port=P3)
 ok("Chỉ admin" in api("open-token", port=P3, to="main")["error"] and api("admin", port=P3, code=code0).get("ok") and not api("state", port=P3)["publisher"], "máy ba nhập cùng mã")
