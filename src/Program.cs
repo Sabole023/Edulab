@@ -32,10 +32,12 @@ namespace Edulab
         public string Key { get { return token; } }
         public string Url { get { return "http://127.0.0.1:" + Port + "/?k=" + token; } }
 
+        [DllImport("kernel32.dll")] static extern bool SetHandleInformation(IntPtr h, int mask, int flags);
         public Server(Engine engine, IShell shell, Action checkNow, int port, string tok)
         {
             e = engine; sh = shell; check = checkNow; token = tok;
-            l = new TcpListener(IPAddress.Loopback, port); l.Start(); Port = ((IPEndPoint)l.LocalEndpoint).Port;
+            l = new TcpListener(IPAddress.Loopback, port); l.Start();
+            try { SetHandleInformation(l.Server.Handle, 1, 0); } catch (Exception) { }   // không để Edge hay bản app mới giữ hộ cổng này, nếu không bản mới không dùng lại được Port = ((IPEndPoint)l.LocalEndpoint).Port;
             var t = new Thread(Loop); t.IsBackground = true; t.Start();
         }
         void Loop() { while (true) { TcpClient c; try { c = l.AcceptTcpClient(); } catch (Exception) { return; } ThreadPool.QueueUserWorkItem(delegate { try { using (c) Serve(c); } catch (Exception) { } }); } }
