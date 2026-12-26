@@ -173,6 +173,7 @@ namespace Edulab
                 case "restore": e.Restore(key); return null;
                 case "changes": return e.Changes(key, G(q, "ver"));
                 case "copy": sh.Copy(e.Current(key)); return null;
+                case "export": sh.Reveal(e.Export(key, G(q, "ext"))); return null;
                 case "folder": sh.Reveal(e.CurrentPath(key)); return null;
                 case "link-save": e.LinkSave(key, id, G(q, "name"), G(q, "url")); return null;
                 case "link-delete": e.LinkDelete(key, id); return null;
@@ -315,7 +316,7 @@ namespace Edulab
             tray.BalloonTipClicked += delegate { OpenWindow(); };
             eng.Notify = delegate(Msg t, Msg b) { string x = L10n.T(eng.S.lang, t), y = L10n.T(eng.S.lang, b); ui.BeginInvoke((Action)delegate { tray.ShowBalloonTip(8000, x, y.Trim().Length == 0 ? " " : y, ToolTipIcon.Info); }); };
             menu.Opening += delegate { menu.Items[0].Text = L10n.T(eng.S.lang, Engine.M("Mở Edulab")); menu.Items[1].Text = L10n.T(eng.S.lang, Engine.M("Kiểm tra cập nhật")); menu.Items[2].Text = L10n.T(eng.S.lang, Engine.M("Thoát")); };
-            keep = keep && Window() != IntPtr.Zero; if (keep) hidden = true; eng.Welcome();
+            if (keep) hidden = true; eng.Welcome();   // không dò lại cửa sổ ở đây: nó đang tự nạp lại trang nên tên cửa sổ đổi trong chốc lát
             if (!hidden || !eng.S.setup) opening = DateTime.UtcNow;
             var w = new Thread(Worker); w.IsBackground = true; w.Start();
             var a = new Thread((ThreadStart)delegate { while (show.WaitOne()) ui.BeginInvoke((Action)OpenWindow); }); a.IsBackground = true; a.Start();

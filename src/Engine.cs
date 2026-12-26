@@ -29,7 +29,7 @@ namespace Edulab
         public string root = "", downloads = "", source = "", tdir = "", pdir = "";
         public Template template;
         public bool setup, auto = true, watch = true, askRole = true, autoApp = true, autoPub = true;
-        public string lang = "vi", theme = "system", nick = "", appSeen = "", appNote = "";
+        public string lang = "vi", theme = "system", nick = "", appSeen = "", appNote = "", baseRoot = "";
         public List<AI> ais = new List<AI>();
         public List<string> seen = new List<string>();
         public List<LogItem> log = new List<LogItem>();
@@ -292,8 +292,58 @@ namespace Edulab
                     if (a.edited != ed || a.problem != prob) { a.edited = ed; a.problem = prob; ch = true; }
                 }
                 if (admin && S.watch && CheckDownloads()) ch = true;
+                if (admin && S.watch && CheckFolder()) ch = true;
                 if (ch) Save();
             }
+        }
+
+        // Admin bỏ file mới vào thư mục AI: số cao hơn thì thành bản đang dùng, thư mục con mới thì thành AI mới, bản cũ hơn được cất vào Old.
+        // Chỉ xét file đã nằm yên qua hai lượt kiểm tra, để không đọc nhầm file đang chép dở.
+        readonly Dictionary<string, string> still = new Dictionary<string, string>();
+        static string Mark(string f) { var i = new FileInfo(f); return "#" + f + "|" + i.Length + "|" + i.LastWriteTimeUtc.Ticks; }
+        bool Ready(string f)
+        {
+            string m, now; try { now = Mark(f); if (new FileInfo(f).Length == 0) return false; bool same = still.TryGetValue(f, out m) && m == now; still[f] = now; if (!same) return false; using (File.Open(f, FileMode.Open, FileAccess.Read, FileShare.Read)) { } return true; } catch (Exception) { return false; }
+        }
+        static IEnumerable<string> Texts(string d) { try { return Directory.GetFiles(d).Where(f => Regex.IsMatch(f, @"\.(txt|md)$", RegexOptions.IgnoreCase)).ToList(); } catch (Exception) { return new List<string>(); } }
+        bool CheckFolder()
+        {
+            if (string.IsNullOrEmpty(S.root) || !Directory.Exists(S.root)) return false; bool ch = false; List<AI> own = S.ais.Where(x => x.file != null && x.folder != null).ToList();
+            if (S.baseRoot != S.root) { S.baseRoot = S.root; S.seen.RemoveAll(x => x.StartsWith("#")); foreach (AI a in own) S.seen.AddRange(Texts(a.folder).Where(f => !Family(f, a.fam)).Select(Mark)); ch = true; }
+            foreach (AI a in own)
+            {
+                List<string> l = Files(a.folder).Concat(SameDir(a.folder, S.root) ? new List<string>() : Files(S.root)).Where(f => Family(f, a.fam) && f != Path.Combine(a.folder, a.file) && !S.seen.Contains(Mark(f))).ToList();
+                if (l.Count > 0 && l.All(Ready))
+                {
+                    string f = Newest(l); NameInfo n = Names.Parse(f); ch = true;
+                    try
+                    {
+                        if (n.V.CompareTo(Ver.Parse(a.ver)) > 0)
+                        {
+                            string raw = Txt.Read(f), inner = Names.InnerVersion(raw), t = Names.Stamp(raw, n.Raw, n.V), from = a.ver; if (inner != null && inner != n.Raw) t = Names.Stamp(t, inner, n.V);
+                            string name = n.Raw == n.V.ToString() && t == raw ? Path.GetFileName(f) : Names.Build(a.prefix, n.V, n.Desc, n.Ext); Edit e = File.Exists(BaseFile(a)) ? Diff.Compare(Names.Stamp(Txt.Read(BaseFile(a)), a.ver, n.V), t) : null;
+                            Install(a, n.V, name, t, new Hist { note = Names.Note(n.Desc), date = Now(), src = "folder", add = e == null ? 0 : e.Added, rem = e == null ? 0 : e.Removed, kind = e == null ? null : e.Small ? "nho" : "lon" });
+                            string twin = Path.Combine(a.folder, Old, name); if (File.Exists(twin) && Txt.Read(twin) == t) File.Delete(twin);   // bản vừa nhận không cần thêm một bản sao trong Old
+                            Told(a, from, "từ thư mục AI");
+                        }
+                        foreach (string o in l.Where(x => File.Exists(x) && x != Path.Combine(a.folder, a.file)))
+                        {
+                            NameInfo i = Names.Parse(o); if (i.V.CompareTo(Ver.Parse(a.ver)) < 0 && a.history.All(h => h.ver != i.Raw)) { a.history.Add(new Hist { ver = i.Raw, file = Path.GetFileName(o), note = Names.Note(i.Desc), date = Iso(o), src = "folder", local = true }); a.history = Sorted(a.history); }
+                            Archive(a, o, ""); if (o != f) Log(false, "{0}: đã cất v{1} vào Old", a.title, i.Raw);
+                        }
+                    }
+                    catch (Exception x) { S.seen.AddRange(l.Where(File.Exists).Select(Mark)); Log(true, "{0}: không cài được v{1}. {2}", a.title, n.V, x.Message); }
+                }
+                if (!SameDir(a.folder, S.root)) foreach (string f in Texts(a.folder).Where(f => f != Path.Combine(a.folder, a.file) && !Family(f, a.fam) && !Path.GetFileName(f).StartsWith("~") && !S.seen.Contains(Mark(f))).Where(Ready).ToList())
+                { S.seen.Add(Mark(f)); ch = true; Tell("ai", a.key, M("Chưa nhận {0}", Path.GetFileName(f)), M("Tên file cần khớp với AI này, ví dụ {0}", a.prefix + "-v" + Ver.Parse(a.ver).Next(false) + ".txt")); }
+            }
+            foreach (Group g in Scan(S.root))
+            {
+                NameInfo n = Names.Loose(g.Main); if (S.ais.Any(x => x.key == g.Key || x.fam == n.Key || (x.folder != null && !SameDir(g.Folder, S.root) && SameDir(x.folder, g.Folder))) || S.seen.Contains(Mark(g.Main)) || !Ready(g.Main)) continue; ch = true;
+                try { Adopt(g); AI a = S.ais.First(x => x.key == g.Key); S.seen.AddRange(Texts(a.folder).Select(Mark)); Log(false, "{0}: thêm v{1} {2}", a.title, a.ver, "từ thư mục AI"); Tell("ai", a.key, M("Đã thêm AI mới: {0}", a.title), string.IsNullOrEmpty(S.source) ? M("File mới đã nằm trong thư mục.") : M("Mở mục AI rồi bấm Đăng tất cả để mọi người nhận được.")); }
+                catch (Exception x) { S.seen.Add(Mark(g.Main)); Log(true, "Lỗi khi kiểm tra: {0}", x.Message); }
+            }
+            return ch;
         }
 
         bool CheckDownloads()
@@ -556,6 +606,15 @@ namespace Edulab
         public void LinkDone(string key, string id, bool done) { lock (Gate) { AI a = Find(key); LinkBox l = a.links.First(x => x.id == id); l.ver = done ? a.ver : null; l.opened = false; Save(); } }
         public string LinkOpen(string key, string id) { lock (Gate) { AI a = Find(key); LinkBox l = a.links.First(x => x.id == id); if (l.ver != a.ver) l.opened = true; Save(); return l.url; } }
         public string Current(string key) { lock (Gate) { AI a = Find(key); return a.ver == null ? "" : TextOf(a, a.ver); } }
+        // Xuất một bản sao ra thư mục tải về, giữ đúng tên và số phiên bản.
+        public string Export(string key, string ext)
+        {
+            lock (Gate)
+            {
+                AI a = Find(key); if (a.ver == null) throw new UserError("AI này chưa có nội dung."); string d = Directory.Exists(S.downloads) ? S.downloads : dir, b = Path.Combine(d, Path.GetFileNameWithoutExtension(a.file)), x = ext == "md" ? ".md" : ".txt", f = b + x, t = TextOf(a, a.ver);
+                for (int i = 1; File.Exists(f) && Txt.Read(f) != t; i++) f = b + " (" + i + ")" + x; Txt.Write(f, t); return f;
+            }
+        }
         public string CurrentPath(string key) { lock (Gate) { AI a = Find(key); return a.file == null ? FolderOf(a) : Path.Combine(a.folder, a.file); } }
     }
 }

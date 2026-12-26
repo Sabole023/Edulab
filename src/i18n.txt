@@ -131,7 +131,6 @@ Bạn đang có quyền admin	You now have admin rights	你已获得管理员权
 Bạn đã sửa file này: {0}.	You edited this file: {0}.	你修改了此文件：{0}。
 Bấm sau khi đã dán và lưu trên Gemini.	Click after you have pasted and saved it in Gemini.	在 Gemini 中粘贴并保存后点击。
 Bấm vào một file để mở vị trí của nó trong máy.	Click a file to show it in its folder.	点击文件可打开其所在位置。
-Bắt file AI mới trong thư mục tải về	Pick up new AI files from Downloads	自动识别下载文件夹中的新 AI 文件
 Bắt đầu	Start	开始
 Bỏ	Removed	移除
 Bỏ file này	Remove this file	移除此文件
@@ -228,7 +227,6 @@ Hơn một nửa số file cũ không có trong folder này. Hãy chắc rằng 
 Hỏi vai trò khi khởi động	Ask for role at startup	启动时询问身份
 Hủy	Cancel	取消
 Khi admin lên kế hoạch, bạn sẽ thấy ở đây.	Plans from the admin will show up here.	管理员制定计划后会显示在这里。
-Khi admin tải file AI từ chat về, app tự cài bản mới.	When an admin downloads an AI file from a chat, the app installs it.	管理员从聊天中下载 AI 文件后，应用会自动安装新版本。
 Khi có AI, biểu đồ và cập nhật sẽ hiện ở đây.	Charts and updates appear here once you have an AI.	有了 AI 之后，图表和更新会显示在这里。
 Kho GitHub riêng để nhận góp ý từ mọi người.	A separate GitHub repository that collects feedback.	用于收集所有人反馈的单独 GitHub 仓库。
 Kho góp ý	Feedback repository	反馈仓库
@@ -566,3 +564,14 @@ Edulab đã lên {0}	Edulab is now {0}	Edulab 已更新到 {0}
 App đã tự cập nhật xong.	The app updated itself.	应用已自动更新完成。
 Bản mới đã tải xong. App tự thay khi bạn rảnh tay, hoặc bấm để thay ngay.	The new version is ready. The app switches when you are idle, or click to do it now.	新版本已就绪。应用会在你空闲时自动切换，也可点击立即更新。
 Cập nhật lên {0} ngay	Update to {0} now	立即更新到 {0}
+Xuất prompt	Export prompt	导出提示词
+Xuất file .{0}	Export as .{0}	导出为 .{0}
+AI này chưa có nội dung.	This AI has no content yet.	此 AI 还没有内容。
+Tự nhận file AI mới	Pick up new AI files	自动识别新的 AI 文件
+Bỏ file bản mới vào thư mục AI hoặc tải từ chat về: app tự dùng bản đó và cất bản cũ vào Old. Thư mục con mới thành AI mới.	Put a new version in the AI folder or download it from a chat: the app starts using it and moves the old one to Old. A new subfolder becomes a new AI.	把新版本文件放进 AI 文件夹或从聊天中下载：应用会自动启用新版本，并把旧版本移到 Old。新的子文件夹会成为新的 AI。
+từ thư mục AI	from the AI folder	来自 AI 文件夹
+{0}: đã cất v{1} vào Old	{0}: moved v{1} to Old	{0}：已将 v{1} 移到 Old
+Chưa nhận {0}	{0} was not added	未识别 {0}
+Tên file cần khớp với AI này, ví dụ {0}	The file name must match this AI, for example {0}	文件名需与此 AI 匹配，例如 {0}
+Đã thêm AI mới: {0}	New AI added: {0}	已添加新 AI：{0}
+Mở mục AI rồi bấm Đăng tất cả để mọi người nhận được.	Open AI and click Publish all so everyone gets it.	打开 AI 栏目并点击“全部发布”，所有人即可收到。
